@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#26221D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="厅房图库" />
+  <title>富贵山庄 · 厅房图库</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --bg-soft: #F2ECE1;
+      --surface: #FFFFFF;
+      --ink: #26221D;
+      --ink-muted: #6E6458;
+      --ink-subtle: #9A8E7F;
+      --gold: #B68F4C;
+      --gold-dark: #8E6C31;
+      --gold-soft: #F6EFE0;
+      --border: #E5DBC8;
+      --danger: #B3423C;
+      --danger-soft: #FBECEA;
+      --ok: #2E7454;
+      --ok-soft: #E9F5EE;
+      --shadow: 0 6px 24px rgba(38, 34, 29, 0.06);
+      --shadow-sm: 0 2px 10px rgba(38, 34, 29, 0.05);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(38, 34, 29, 0.96);
+      backdrop-filter: blur(10px);
+      color: #F8F3E9;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      border-bottom: 1px solid rgba(214, 181, 118, 0.28);
+    }
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
+    .brand img {
+      width: 34px; height: 34px; border-radius: 9px;
+      border: 1px solid rgba(214, 181, 118, 0.45); flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: #D8BE8C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .role-badge {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid rgba(214, 181, 118, 0.45); color: #E8CF9A;
+      background: rgba(182, 143, 76, 0.14); white-space: nowrap;
+    }
+    .icon-btn {
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06);
+      color: #F8F3E9; border-radius: 10px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn.gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+    /* Banner */
+    .demo-banner {
+      background: linear-gradient(90deg, #F6EFE0, #EFE3C8);
+      border-bottom: 1px solid var(--border);
+      color: #5E4720; font-size: 12px; padding: 8px 14px;
+    }
+    .demo-banner-inner {
+      max-width: 980px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .link-btn {
+      background: none; border: none; color: var(--gold-dark);
+      font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 2px 0;
+    }
+
+    /* Main Container */
+    .container { max-width: 980px; margin: 0 auto; padding: 14px 14px 86px; }
+
+    /* Navigation Tabs */
+    .mode-tabs {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      background: var(--bg-soft); padding: 4px; border-radius: 12px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .mode-tabs.three { grid-template-columns: repeat(3, 1fr); }
+    .mode-tab {
+      border: none; background: transparent; color: var(--ink-muted);
+      padding: 8px 10px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mode-tab.active {
+      background: var(--surface); color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Toolbar */
+    .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .search-row { display: flex; gap: 8px; }
+    .search-input {
+      flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 14px; color: var(--ink); outline: none;
+    }
+    .search-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(182, 143, 76, 0.15); }
+    .pills {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink-muted); padding: 6px 13px; border-radius: 999px;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .pill.active {
+      background: var(--ink); border-color: var(--ink); color: #F4E6C8;
+    }
+
+    /* Room Cards */
+    .rooms-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 720px) { .rooms-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .room-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    }
+    /* Inline swipeable multi-photo strip: browse photos without clicking! */
+    .card-gallery {
+      position: relative; background: #EFE9DF;
+    }
+    .card-strip {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+      scrollbar-width: none; aspect-ratio: 16 / 10;
+    }
+    .card-strip::-webkit-scrollbar { display: none; }
+    .card-slide {
+      flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: center;
+      position: relative; overflow: hidden; background: #EAE2D3;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-slide img {
+      width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in;
+    }
+    .strip-badge {
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(38, 34, 29, 0.78); color: #F5E5C4;
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    .count-badge {
+      position: absolute; bottom: 10px; right: 10px;
+      background: rgba(38, 34, 29, 0.76); color: #fff;
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    }
+    .thumb-row {
+      display: flex; gap: 6px; padding: 8px 10px 0; overflow-x: auto; scrollbar-width: none;
+    }
+    .thumb-row::-webkit-scrollbar { display: none; }
+    .mini-thumb {
+      width: 58px; height: 42px; flex-shrink: 0; border-radius: 7px; overflow: hidden;
+      border: 1.5px solid transparent; background: #EAE2D3; cursor: pointer; position: relative;
+    }
+    .mini-thumb.active { border-color: var(--gold); }
+    .mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .card-body { padding: 12px 14px 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 17px; font-weight: 700; margin: 0; color: var(--ink); }
+    .card-meta { font-size: 12.5px; color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: 6px 12px; }
+    .card-highlights { font-size: 13px; color: #4C443A; background: var(--bg); padding: 8px 10px; border-radius: 10px; border: 1px solid #ECE3D4; }
+    .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: #F5E6C8; }
+    .btn.gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+    .btn.soft { background: var(--gold-soft); border-color: #E2D1AE; color: var(--gold-dark); }
+    .btn.danger { background: var(--danger-soft); border-color: #EBC6C3; color: var(--danger); }
+    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn.flex { flex: 1; }
+
+    /* Direct Feed View (ALL photos visible stacked directly on screen, ZERO clicks needed!) */
+    .feed-section { margin-bottom: 22px; }
+    .feed-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
+      position: sticky; top: 57px; z-index: 20;
+    }
+    .feed-header h3 { margin: 0; font-size: 15px; }
+    .feed-header .sub { font-size: 12px; color: var(--ink-muted); }
+    .feed-stack { display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 760px) {
+      .feed-stack.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    }
+    .feed-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    .feed-img-box {
+      width: 100%; min-height: 210px; background: #EFE9DF;
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .feed-img-box img {
+      width: 100%; height: auto; max-height: 76vh; object-fit: contain; display: block;
+      background: #F4EFE6; cursor: zoom-in;
+    }
+    .feed-caption {
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 12.5px; color: var(--ink-muted); border-top: 1px solid #F0E8DA;
+    }
+    .feed-caption strong { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Loading skeleton shimmer */
+    .img-skeleton {
+      width: 100%; height: 100%; min-height: 190px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: var(--ink-subtle); font-size: 12px;
+      background: linear-gradient(110deg, #EFE9DF 30%, #F7F2EA 50%, #EFE9DF 70%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+    /* PDF cards */
+    .pdf-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .pdf-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .pdf-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .pdf-icon {
+      width: 38px; height: 38px; border-radius: 9px; background: #F8E9E7; color: #B3423C;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0;
+    }
+    .pdf-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pdf-size { font-size: 11.5px; color: var(--ink-subtle); }
+
+    /* Detail view */
+    .detail-back { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .script-box {
+      background: var(--gold-soft); border: 1px solid #E2D1AE; border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 14px;
+    }
+    .script-box pre {
+      margin: 6px 0 10px; white-space: pre-wrap; word-break: break-word;
+      font-family: inherit; font-size: 13.5px; color: #3D3121;
+    }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--surface); border: 1px dashed var(--border); border-radius: 16px;
+      padding: 36px 20px; text-align: center; color: var(--ink-muted);
+    }
+    .empty-state h3 { margin: 6px 0; color: var(--ink); font-size: 16px; }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80; background: rgba(20, 17, 14, 0.56);
+      display: none; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 680px) { .modal-backdrop { align-items: center; padding: 18px; } }
+    .modal {
+      background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh;
+      border-radius: 20px 20px 0 0; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.28);
+    }
+    @media (min-width: 680px) { .modal { border-radius: 18px; max-height: 88vh; } }
+    .modal-head {
+      padding: 14px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: #4A4035; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 14px; font-family: inherit;
+    }
+    .field textarea { min-height: 82px; resize: vertical; }
+    .hint { font-size: 11.5px; color: var(--ink-subtle); margin-top: 4px; }
+    .status-box {
+      padding: 9px 12px; border-radius: 10px; font-size: 12.5px; margin-bottom: 12px;
+      background: var(--bg-soft); border: 1px solid var(--border); color: var(--ink);
+    }
+    .status-box.ok { background: var(--ok-soft); border-color: #B7DEC8; color: var(--ok); }
+    .status-box.err { background: var(--danger-soft); border-color: #EBC6C3; color: var(--danger); }
+
+    /* Drive Picker */
+    .crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; font-size: 12.5px; }
+    .picker-list { display: flex; flex-direction: column; gap: 7px; }
+    .picker-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 9px 11px; cursor: pointer;
+    }
+    .picker-row.selected { border-color: var(--gold); background: var(--gold-soft); }
+    .picker-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .picker-name { font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Fullscreen Lightbox with Pinch-to-Zoom */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 120; background: rgba(14, 12, 10, 0.96);
+      display: none; flex-direction: column; color: #F5EFE4; user-select: none;
+    }
+    .lightbox.open { display: flex; }
+    .lb-top {
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.6), transparent);
+      z-index: 2;
+    }
+    .lb-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .lb-stage {
+      flex: 1; position: relative; overflow: hidden; touch-action: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-stage img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+      transform-origin: center center; transition: transform 0.12s ease-out;
+      will-change: transform;
+    }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; width: 42px; height: 42px; border-radius: 50%;
+      font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .lb-prev { left: 10px; }
+    .lb-next { right: 10px; }
+    .lb-bottom {
+      padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: linear-gradient(0deg, rgba(0,0,0,0.65), transparent);
+    }
+
+    /* Admin floating list */
+    .admin-room-row {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+      padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none;
+      background: rgba(38, 34, 29, 0.94); color: #F5E5C4; padding: 9px 16px;
+      border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200;
+      transition: all 0.22s ease; max-width: 88vw; text-align: center;
+      border: 1px solid rgba(214, 181, 118, 0.35);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Bottom quick bar for mobile */
+    .bottom-tip {
+      text-align: center; font-size: 11.5px; color: var(--ink-subtle); margin-top: 28px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="btnHomeLogo">
+        <img src="./icon-192.png" alt="logo" />
+        <div style="min-width:0">
+          <div class="brand-title" id="appTitle">富贵山庄 · 厅房图库</div>
+          <div class="brand-sub" id="appSub">实拍直览 · 云端同步</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="role-badge" id="roleBadge">演示预览</span>
+        <button class="icon-btn gold" id="btnOpenSettings">连接 / 设置</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="modeBanner">
+    <div class="demo-banner-inner">
+      <span id="modeBannerText">当前为<strong>演示预览模式</strong>（无需后端也能先看界面与直览滑图效果）。以后弄好 Apps Script 后直接填网址即可同步你的真实图库。</span>
+      <button class="link-btn" id="btnBannerConnect">填写接口网址</button>
+    </div>
+  </div>
+
+  <main class="container" id="mainContainer">
+    <!-- Home Controls -->
+    <div id="homeShell">
+      <div class="mode-tabs" id="modeTabs">
+        <button class="mode-tab active" data-tab="overview">厅房总览</button>
+        <button class="mode-tab" data-tab="feed">大图直览</button>
+        <button class="mode-tab hidden" data-tab="admin" id="tabAdmin">管理与绑文件</button>
+      </div>
+
+      <div class="toolbar" id="filterToolbar">
+        <div class="search-row">
+          <input class="search-input" id="searchInput" type="search" placeholder="搜索厅房名称、地点或亮点..." />
+          <button class="btn" id="btnRefresh" title="同步最新资料">同步</button>
+        </div>
+        <div class="pills" id="categoryPills"></div>
+      </div>
+    </div>
+
+    <div id="viewRoot"></div>
+    <div class="bottom-tip" id="bottomTip">点击任意照片可全屏双指缩放看细节 · 左右滑动或切到「大图直览」即可免点看全图</div>
+  </main>
+
+  <!-- Settings / Login Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>连接后端与权限设置</h2>
+        <button class="btn sm" data-close="settingsModal">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="status-box" id="connStatusBox">未连接真实后端（当前显示示例厅房）</div>
+
+        <div class="field">
+          <label>Google Apps Script 接口网址（以 /exec 结尾）</label>
+          <input id="inputApiUrl" type="url" placeholder="https://script.google.com/macros/s/....../exec" />
+          <div class="hint">若尚未部署 Apps Script，可先留空，以后在网页里随时填入，无需重新上传 GitHub。</div>
+        </div>
+
+        <div class="field">
+          <label>访问口令（管理员 ADMIN_KEY 或同事只读 VIEWER_KEY）</label>
+          <input id="inputAccessKey" type="password" placeholder="输入口令以登录并读取图库" autocomplete="off" />
+          <div class="hint">口令仅保存在你这台设备的浏览器本地，不会上传到 GitHub。</div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+          <button class="btn" id="btnTestPing">测试接口连通</button>
+          <button class="btn gold" id="btnConnectLogin">登录并同步图库</button>
+          <button class="btn danger hidden" id="btnDisconnect">退出并切回演示</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:13.5px; font-weight:600;">本地图片缓存</div>
+            <div class="hint" id="cacheInfoText">已缓存照片可秒开，减少流量消耗。</div>
+          </div>
+          <button class="btn sm" id="btnClearCache">清空图片缓存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Room Editor Modal (Admin) -->
+  <div class="modal-backdrop" id="roomEditorModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="roomEditorTitle">新增厅房</h2>
+        <button class="btn sm" data-close="roomEditorModal">取消</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>厅房名称 *</label>
+          <input id="editRoomName" placeholder="例如：追思礼堂 · 厅房 A" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field">
+            <label>分类</label>
+            <input id="editRoomCat" placeholder="如：追思厅 / 礼堂 / 骨灰殿" />
+          </div>
+          <div class="field">
+            <label>容纳人数 / 规格</label>
+            <input id="editRoomCap" placeholder="如：约 60–80 人" />
+          </div>
+        </div>
+        <div class="field">
+          <label>地点 / 园区</label>
+          <input id="editRoomLoc" placeholder="例如：富贵生命馆 · 吉隆坡" />
+        </div>
+        <div class="field">
+          <label>亮点标签（简短描述）</label>
+          <input id="editRoomHighlights" placeholder="例如：独立休息室 · 暖光设计 · 配套音响投影" />
+        </div>
+        <div class="field">
+          <label>WhatsApp 介绍话术（客户咨询时一键复制）</label>
+          <textarea id="editRoomScript" placeholder="您好，为您附上此厅房实拍照片供参考..."></textarea>
+        </div>
+
+        <div style="background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">绑定的 Drive 照片与 PDF</div>
+              <div class="hint" id="editBindingSummary">尚未绑定文件</div>
+            </div>
+            <button class="btn gold sm" id="btnOpenPicker">从 Drive 选文件 / 整夹绑定</button>
+          </div>
+          <div id="editItemsPreview" style="margin-top:8px; display:flex; flex-direction:column; gap:5px; max-height:160px; overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close="roomEditorModal">取消</button>
+        <button class="btn primary" id="btnSaveRoom">保存并同步到云端</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drive Folder/File Picker Modal (Admin) -->
+  <div class="modal-backdrop" id="pickerModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>选择 Google Drive 文件夹或照片/PDF</h2>
+        <button class="btn sm" data-close="pickerModal">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="crumbs" id="pickerCrumbs"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <button class="btn gold sm" id="btnBindCurrentFolder">一键绑定当前整个文件夹（自动同步）</button>
+          <button class="btn sm" id="btnSelectAllFiles">全选本页文件</button>
+          <button class="btn sm" id="btnClearPicked">清空勾选</button>
+        </div>
+        <div id="pickerBody" class="picker-list"></div>
+      </div>
+      <div class="modal-foot">
+        <span style="margin-right:auto; font-size:12.5px; color:var(--ink-muted);" id="pickerCountLabel">已勾选 0 个文件</span>
+        <button class="btn" data-close="pickerModal">取消</button>
+        <button class="btn primary" id="btnConfirmPicker">确认绑定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Preview Modal -->
+  <div class="modal-backdrop" id="pdfModal">
+    <div class="modal" style="max-width:860px; height:88vh;">
+      <div class="modal-head">
+        <h2 id="pdfModalTitle" style="font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">PDF 预览</h2>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <a class="btn sm gold" id="pdfDownloadBtn" download>下载 / 打开</a>
+          <button class="btn sm" data-close="pdfModal">关闭</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding:0; background:#3A3530;">
+        <iframe id="pdfFrame" style="width:100%; height:100%; border:none; min-height:60vh;"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Viewer with Pinch-to-Zoom -->
+  <div class="lightbox" id="lightbox">
+    <div class="lb-top">
+      <div class="lb-title" id="lbTitle"></div>
+      <span style="font-size:12px; color:#D8BE8C;" id="lbCounter">1 / 1</span>
+      <button class="icon-btn" id="lbClose">关闭</button>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+      <img id="lbImg" alt="预览图" draggable="false" />
+      <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">›</button>
+    </div>
+    <div class="lb-bottom">
+      <button class="icon-btn" id="lbZoomOut">－</button>
+      <button class="icon-btn" id="lbZoomReset">重置缩放</button>
+      <button class="icon-btn" id="lbZoomIn">＋</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./config.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const CFG = window.GALLERY_CONFIG || {};
+      document.getElementById('appTitle').textContent = CFG.APP_TITLE || '富贵山庄 · 厅房图库';
+      document.getElementById('appSub').textContent = CFG.APP_SUBTITLE || '实拍直览 · 云端同步';
+
+      const LS_API = 'ng_api_url_v2';
+      const LS_KEY = 'ng_access_key_v2';
+      const LS_ROLE = 'ng_role_v2';
+
+      // ---------- SVG Demo Artwork Generator (Instant inline viewing with zero external deps!) ----------
+      function makeDemoSvgDataUrl(title, subtitle, p1, p2, accent, archStyle) {
+        const motifs = archStyle === 0
+          ? `<rect x="180" y="130" width="440" height="270" rx="22" fill="${p2}" opacity="0.55" stroke="${accent}" stroke-width="2"/>
+             <rect x="240" y="170" width="120" height="190" rx="60" fill="#2A241E" opacity="0.28" stroke="${accent}" stroke-width="1.5"/>
+             <rect x="440" y="170" width="120" height="190" rx="60" fill="#2A241E" opacity="0.28" stroke="${accent}" stroke-width="1.5"/>
+             <circle cx="400" cy="110" r="22" fill="none" stroke="${accent}" stroke-width="2.5"/>`
+          : archStyle === 1
+          ? `<path d="M120 380 L240 160 L560 160 L680 380 Z" fill="${p2}" opacity="0.45"/>
+             <rect x="300" y="190" width="200" height="180" rx="100" fill="${accent}" opacity="0.18" stroke="${accent}" stroke-width="2"/>
+             <line x1="160" y1="365" x2="640" y2="365" stroke="${accent}" stroke-width="3" opacity="0.7"/>`
+          : `<rect x="150" y="120" width="500" height="280" rx="10" fill="${p2}" opacity="0.35" stroke="${accent}" stroke-width="2"/>
+             <line x1="150" y1="210" x2="650" y2="210" stroke="${accent}" stroke-width="1.5" opacity="0.5"/>
+             <line x1="150" y1="300" x2="650" y2="300" stroke="${accent}" stroke-width="1.5" opacity="0.5"/>
+             <line x1="316" y1="120" x2="316" y2="400" stroke="${accent}" stroke-width="1.5" opacity="0.5"/>
+             <line x1="483" y1="120" x2="483" y2="400" stroke="${accent}" stroke-width="1.5" opacity="0.5"/>`;
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${p1}"/>
+              <stop offset="100%" stop-color="${p2}"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="url(#g)"/>
+          <rect x="28" y="28" width="744" height="444" rx="14" fill="none" stroke="${accent}" stroke-width="1.5" opacity="0.55"/>
+          ${motifs}
+          <rect x="28" y="392" width="744" height="80" fill="rgba(26,22,18,0.68)"/>
+          <text x="54" y="427" fill="#F6E8CC" font-size="25" font-weight="700" font-family="sans-serif">${title}</text>
+          <text x="54" y="454" fill="#D4C2A2" font-size="15" font-family="sans-serif">${subtitle}</text>
+          <text x="746" y="440" text-anchor="end" fill="#C9A86A" font-size="13" font-family="sans-serif">示例预览图</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      const DEMO_ROOMS = [
+        {
+          id: 'demo_1',
+          name: '示例 · 静雅追思厅 A',
+          category: '追思厅',
+          location: '示例园区 · 主馆',
+          capacity: '约 60–80 人',
+          highlights: '独立休息区 · 柔和暖光 · 影音投影配套',
+          script: '您好，为您附上「静雅追思厅 A」的实拍参考图。厅内空间庄重安静，设有独立家属休息区及投影设备，如需查看档期或更多细节欢迎随时联系我。',
+          driveFolderId: '',
+          items: [
+            { fileId: 'demo_1_a', name: '全景正面视角.jpg', kind: 'image', mimeType: 'image/jpeg', size: 0, demoUrl: makeDemoSvgDataUrl('静雅追思厅 A · 全景正面', '左右滑动卡片或切至「大图直览」，无需点开直接看图', '#3B332B', '#221E19', '#D6B676', 0) },
+            { fileId: 'demo_1_b', name: '拱门与灯光细节.jpg', kind: 'image', mimeType: 'image/jpeg', size: 0, demoUrl: makeDemoSvgDataUrl('静雅追思厅 A · 灯光细节', '点击任意照片支持双指放大看高清细节', '#4A3F32', '#262019', '#E0C082', 1) },
+            { fileId: 'demo_1_c', name: '家属休息区空间.jpg', kind: 'image', mimeType: 'image/jpeg', size: 0, demoUrl: makeDemoSvgDataUrl('静雅追思厅 A · 休息区', '接上 Apps Script 后这里自动展示你 Drive 内的实拍照片', '#363029', '#1F1B16', '#C9A769', 2) }
+          ]
+        },
+        {
+          id: 'demo_2',
+          name: '示例 · 典雅礼堂厅 B',
+          category: '礼堂',
+          location: '示例园区 · 二楼',
+          capacity: '约 100–120 人',
+          highlights: '挑高礼堂 · 独立动线 · 宽敞接待前厅',
+          script: '您好，这组是「典雅礼堂厅 B」的空间参考图，适合中大型仪式接待，动线清晰且环境庄重。有需要我可以再发平面配置图给您参考。',
+          driveFolderId: '',
+          items: [
+            { fileId: 'demo_2_a', name: '礼堂主厅视角.jpg', kind: 'image', mimeType: 'image/jpeg', size: 0, demoUrl: makeDemoSvgDataUrl('典雅礼堂厅 B · 挑高主厅', '免点开直接浏览多张实拍，手机滑起来更省心', '#2E3436', '#1B1F21', '#CFAF70', 1) },
+            { fileId: 'demo_2_b', name: '前厅接待布局.jpg', kind: 'image', mimeType: 'image/jpeg', size: 0, demoUrl: makeDemoSvgDataUrl('典雅礼堂厅 B · 接待前厅', '管理员登录可在网页内直接选择 Google Drive 文件夹绑定', '#3E362D', '#211C17', '#DFC186', 0) }
+          ]
+        },
+        {
+          id: 'demo_3',
+          name: '示例 · 雅致骨灰殿位参考',
+          category: '骨灰殿',
+          location: '示例园区 · 文化殿',
+          capacity: '双位 / 家族位',
+          highlights: '东方格栅设计 · 空调恒温 · 采光清净',
+          script: '您好，这是园区「雅致骨灰殿」的环境实拍参考，整体采用温润东方设计风格，清静庄重。想看具体楼层朝向可以告诉我。',
+          driveFolderId: '',
+          items: [
+            { fileId: 'demo_3_a', name: '殿内整体氛围.jpg', kind: 'image', mimeType: 'image/jpeg', size: 0, demoUrl: makeDemoSvgDataUrl('雅致骨灰殿 · 整体氛围', '支持同时挂接照片与 PDF 平面图资料', '#3B342C', '#241F1A', '#D5B270', 2) },
+            { fileId: 'demo_3_b', name: '格栅立面视角.jpg', kind: 'image', mimeType: 'image/jpeg', size: 0, demoUrl: makeDemoSvgDataUrl('雅致骨灰殿 · 立面细节', '一键复制下方话术，方便直接发给客户', '#463C32', '#26201A', '#E2C387', 0) }
+          ]
+        }
+      ];
+
+      // ---------- IndexedDB Cache for Drive Images ----------
+      const IDB_NAME = 'nirvanaGalleryCacheV2';
+      const IDB_STORE = 'files';
+      let idbPromise = null;
+      const memUrlCache = new Map(); // fileId -> objectURL or demoUrl
+      const inflightMap = new Map(); // fileId -> Promise<url>
+      let activeFetches = 0;
+      const fetchQueue = [];
+      const MAX_CONCURRENCY = Math.max(1, Math.min(5, Number(CFG.IMAGE_CONCURRENCY) || 3));
+
+      function openIDB() {
+        if (idbPromise) return idbPromise;
+        idbPromise = new Promise((resolve) => {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        });
+        return idbPromise;
+      }
+
+      async function idbGet(id) {
+        const db = await openIDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      }
+
+      async function idbPut(entry) {
+        const db = await openIDB();
+        if (!db) return;
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(entry);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        });
+      }
+
+      async function idbClear() {
+        const db = await openIDB();
+        if (db) {
+          await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        }
+        memUrlCache.forEach((url) => {
+          if (url && url.startsWith('blob:')) URL.revokeObjectURL(url);
+        });
+        memUrlCache.clear();
+      }
+
+      async function idbCount() {
+        const db = await openIDB();
+        if (!db) return 0;
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).count();
+          req.onsuccess = () => resolve(req.result || 0);
+          req.onerror = () => resolve(0);
+        });
+      }
+
+      function base64ToBlob(base64, mimeType) {
+        const bin = atob(base64);
+        const len = bin.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+        return new Blob([bytes], { type: mimeType || 'application/octet-stream' });
+      }
+
+      // ---------- App State ----------
+      const state = {
+        apiUrl: localStorage.getItem(LS_API) || (CFG.API_URL || '').trim(),
+        key: localStorage.getItem(LS_KEY) || '',
+        role: localStorage.getItem(LS_ROLE) || 'demo', // 'demo' | 'viewer' | 'admin'
+        rootName: '',
+        rooms: DEMO_ROOMS,
+        tab: 'overview', // 'overview' | 'feed' | 'admin'
+        selectedCategory: '全部',
+        search: '',
+        activeRoomId: null,
+        editingRoomId: null,
+        editingDraft: null,
+        pickerFolderId: '',
+        pickerStack: [],
+        pickerSelected: new Map(), // fileId -> item
+        pickerCurrentData: null,
+        lightboxList: [],
+        lightboxIdx: 0
+      };
+
+      // ---------- UI Helpers ----------
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function fmtBytes(n) {
+        const v = Number(n || 0);
+        if (!v) return '';
+        if (v < 1024) return v + ' B';
+        if (v < 1024 * 1024) return (v / 1024).toFixed(0) + ' KB';
+        return (v / (1024 * 1024)).toFixed(1) + ' MB';
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) bd.classList.remove('open');
+        });
+      });
+
+      function copyText(text) {
+        if (!text) return toast('没有可复制的话术内容');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast('已复制 WhatsApp 话术')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast('已复制 WhatsApp 话术');
+        } catch {
+          toast('复制失败，请长按文字手动复制');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ---------- API Calls (text/plain avoids CORS preflight on Apps Script!) ----------
+      async function apiPost(payload) {
+        const url = state.apiUrl;
+        if (!url) throw new Error('尚未填写 Apps Script 接口网址');
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          body: JSON.stringify(Object.assign({ key: state.key }, payload))
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error('接口返回非 JSON 内容，请确认 Apps Script 已正确部署为 Web 应用（所有人可访问）');
+        }
+        if (!data.ok) throw new Error(data.error || '请求失败');
+        return data;
+      }
+
+      // ---------- Lazy Image Proxy Queue + Caching ----------
+      function enqueueFetch(task) {
+        return new Promise((resolve, reject) => {
+          fetchQueue.push({ task, resolve, reject });
+          drainQueue();
+        });
+      }
+      function drainQueue() {
+        while (activeFetches < MAX_CONCURRENCY && fetchQueue.length > 0) {
+          const item = fetchQueue.shift();
+          activeFetches++;
+          item.task()
+            .then(item.resolve)
+            .catch(item.reject)
+            .finally(() => {
+              activeFetches--;
+              drainQueue();
+            });
+        }
+      }
+
+      async function resolveFileUrl(item) {
+        if (item.demoUrl) return item.demoUrl;
+        const fid = item.fileId || item.id;
+        if (!fid) throw new Error('缺少 fileId');
+        if (memUrlCache.has(fid)) return memUrlCache.get(fid);
+        if (inflightMap.has(fid)) return inflightMap.get(fid);
+
+        const p = (async () => {
+          const cached = await idbGet(fid);
+          if (cached && cached.blob) {
+            const url = URL.createObjectURL(cached.blob);
+            memUrlCache.set(fid, url);
+            return url;
+          }
+          const data = await enqueueFetch(() => apiPost({ action: 'proxy', fileId: fid }));
+          const blob = base64ToBlob(data.base64, data.mimeType);
+          await idbPut({ id: fid, name: data.name, mimeType: data.mimeType, blob, savedAt: Date.now() });
+          const url = URL.createObjectURL(blob);
+          memUrlCache.set(fid, url);
+          return url;
+        })();
+
+        inflightMap.set(fid, p);
+        try {
+          return await p;
+        } finally {
+          inflightMap.delete(fid);
+        }
+      }
+
+      let io = null;
+      function setupLazyObserver() {
+        if (io) io.disconnect();
+        const imgs = document.querySelectorAll('img[data-file-id]');
+        const loadImg = async (img) => {
+          if (img.dataset.loaded === '1' || img.dataset.loading === '1') return;
+          img.dataset.loading = '1';
+          const item = {
+            fileId: img.dataset.fileId,
+            demoUrl: img.dataset.demoUrl || '',
+            mimeType: img.dataset.mime || 'image/jpeg'
+          };
+          try {
+            const url = await resolveFileUrl(item);
+            img.src = url;
+            img.onload = () => {
+              img.dataset.loaded = '1';
+              img.style.display = 'block';
+              const sk = img.parentElement && img.parentElement.querySelector('.img-skeleton');
+              if (sk) sk.remove();
+            };
+          } catch (err) {
+            const sk = img.parentElement && img.parentElement.querySelector('.img-skeleton');
+            if (sk) {
+              sk.style.animation = 'none';
+              sk.innerHTML = `<span style="color:#B3423C;padding:8px;text-align:center;">加载失败：${esc(err.message || '')}</span>`;
+            }
+          } finally {
+            img.dataset.loading = '0';
+          }
+        };
+
+        if (!('IntersectionObserver' in window)) {
+          imgs.forEach(loadImg);
+          return;
+        }
+        io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              io.unobserve(entry.target);
+              loadImg(entry.target);
+            }
+          });
+        }, { rootMargin: '320px 0px 320px 0px', threshold: 0.01 });
+        imgs.forEach((img) => io.observe(img));
+      }
+
+      // ---------- Header / Banner Sync ----------
+      function updateChrome() {
+        const badge = document.getElementById('roleBadge');
+        const banner = document.getElementById('modeBanner');
+        const tabAdmin = document.getElementById('tabAdmin');
+        const tabsWrap = document.getElementById('modeTabs');
+        const disconnectBtn = document.getElementById('btnDisconnect');
+
+        if (state.role === 'admin') {
+          badge.textContent = '管理员';
+          banner.classList.add('hidden');
+          tabAdmin.classList.remove('hidden');
+          tabsWrap.classList.add('three');
+          disconnectBtn.classList.remove('hidden');
+        } else if (state.role === 'viewer') {
+          badge.textContent = '同事只读';
+          banner.classList.add('hidden');
+          tabAdmin.classList.add('hidden');
+          tabsWrap.classList.remove('three');
+          if (state.tab === 'admin') state.tab = 'overview';
+          disconnectBtn.classList.remove('hidden');
+        } else {
+          badge.textContent = '演示预览';
+          banner.classList.remove('hidden');
+          tabAdmin.classList.add('hidden');
+          tabsWrap.classList.remove('three');
+          if (state.tab === 'admin') state.tab = 'overview';
+          disconnectBtn.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.mode-tab').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === state.tab);
+        });
+      }
+
+      function getFilteredRooms() {
+        const q = state.search.trim().toLowerCase();
+        return state.rooms.filter((r) => {
+          if (state.selectedCategory !== '全部' && (r.category || '未分类') !== state.selectedCategory) {
+            return false;
+          }
+          if (!q) return true;
+          const hay = [r.name, r.category, r.location, r.highlights, r.capacity, r.script].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function renderCategories() {
+        const cats = ['全部'];
+        state.rooms.forEach((r) => {
+          const c = (r.category || '未分类').trim();
+          if (c && !cats.includes(c)) cats.push(c);
+        });
+        if (!cats.includes(state.selectedCategory)) state.selectedCategory = '全部';
+        const wrap = document.getElementById('categoryPills');
+        wrap.innerHTML = cats.map((c) =>
+          `<button class="pill ${c === state.selectedCategory ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`
+        ).join('');
+        wrap.querySelectorAll('.pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedCategory = btn.dataset.cat;
+            renderCategories();
+            render();
+          });
+        });
+      }
+
+      // ---------- Helper: Get images & pdfs for a room ----------
+      function splitMedia(room) {
+        const all = Array.isArray(room.items) ? room.items : [];
+        return {
+          images: all.filter((x) => x.kind !== 'pdf'),
+          pdfs: all.filter((x) => x.kind === 'pdf')
+        };
+      }
+
+      function imgTagHtml(item, idx, roomId) {
+        const fid = item.fileId || item.id;
+        const srcAttr = item.demoUrl ? `src="${esc(item.demoUrl)}"` : `style="display:none"`;
+        const skeleton = item.demoUrl ? '' : `<div class="img-skeleton"><span>加载照片中...</span></div>`;
+        return `${skeleton}<img data-file-id="${esc(fid)}" data-demo-url="${esc(item.demoUrl || '')}" data-mime="${esc(item.mimeType || 'image/jpeg')}" data-room="${esc(roomId)}" data-idx="${idx}" alt="${esc(item.name || '')}" ${srcAttr} />`;
+      }
+
+      // ---------- Main Render ----------
+      function render() {
+        updateChrome();
+        const homeShell = document.getElementById('homeShell');
+        const filterToolbar = document.getElementById('filterToolbar');
+        const root = document.getElementById('viewRoot');
+
+        if (state.activeRoomId) {
+          homeShell.classList.add('hidden');
+          const room = state.rooms.find((r) => r.id === state.activeRoomId);
+          if (!room) {
+            state.activeRoomId = null;
+            return render();
+          }
+          renderRoomDetail(root, room);
+          setupLazyObserver();
+          return;
+        }
+
+        homeShell.classList.remove('hidden');
+        renderCategories();
+
+        if (state.tab === 'admin' && state.role === 'admin') {
+          filterToolbar.classList.add('hidden');
+          renderAdminPanel(root);
+          return;
+        }
+
+        filterToolbar.classList.remove('hidden');
+        const rooms = getFilteredRooms();
+        if (!rooms.length) {
+          root.innerHTML = `<div class="empty-state"><h3>暂无匹配的厅房资料</h3><div>${
+            state.role === 'admin'
+              ? '点上方「管理与绑文件」新增厅房并绑定 Drive 文件夹或照片。'
+              : '可尝试清空搜索词或切换分类查看。'
+          }</div></div>`;
+          return;
+        }
+
+        if (state.tab === 'feed') {
+          renderDirectFeed(root, rooms);
+        } else {
+          renderOverviewCards(root, rooms);
+        }
+        setupLazyObserver();
+      }
+
+      // Overview: Swipeable inline photo strip + mini thumbnail bar (NO click needed to browse!)
+      function renderOverviewCards(root, rooms) {
+        root.innerHTML = `<div class="rooms-grid">${rooms.map((room) => {
+          const { images, pdfs } = splitMedia(room);
+          const mediaSlides = images.length
+            ? images.map((im, i) => `<div class="card-slide" data-open-lb="${esc(room.id)}:${i}">${imgTagHtml(im, i, room.id)}</div>`).join('')
+            : `<div class="card-slide"><div style="color:var(--ink-subtle);font-size:13px;">暂未绑定照片</div></div>`;
+
+          const thumbs = images.length > 1
+            ? `<div class="thumb-row">${images.map((im, i) =>
+                `<div class="mini-thumb ${i === 0 ? 'active' : ''}" data-jump="${esc(room.id)}:${i}">
+                   <img data-file-id="${esc(im.fileId || im.id)}" data-demo-url="${esc(im.demoUrl || '')}" data-mime="${esc(im.mimeType || 'image/jpeg')}" alt="" ${im.demoUrl ? `src="${esc(im.demoUrl)}"` : ''} />
+                 </div>`
+              ).join('')}</div>`
+            : '';
+
+          const countText = `${images.length} 图${pdfs.length ? ` · ${pdfs.length} PDF` : ''}`;
+
+          return `<article class="room-card" data-card="${esc(room.id)}">
+            <div class="card-gallery">
+              <div class="card-strip" data-strip="${esc(room.id)}">${mediaSlides}</div>
+              <span class="strip-badge">${esc(room.category || '厅房')}</span>
+              <span class="count-badge">${esc(countText)}</span>
+            </div>
+            ${thumbs}
+            <div class="card-body">
+              <div class="card-title-row">
+                <h2 class="card-title">${esc(room.name)}</h2>
+              </div>
+              <div class="card-meta">
+                ${room.location ? `<span>📍 ${esc(room.location)}</span>` : ''}
+                ${room.capacity ? `<span>👥 ${esc(room.capacity)}</span>` : ''}
+              </div>
+              ${room.highlights ? `<div class="card-highlights">${esc(room.highlights)}</div>` : ''}
+              <div class="card-actions">
+                <button class="btn primary flex" data-open-room="${esc(room.id)}">直览全部照片</button>
+                <button class="btn soft" data-copy-script="${esc(room.id)}">复制话术</button>
+              </div>
+            </div>
+          </article>`;
+        }).join('')}</div>`;
+
+        bindMediaClicks(root);
+        // Thumbnail click scrolls the card strip horizontally!
+        root.querySelectorAll('[data-jump]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const [rid, idxStr] = th.dataset.jump.split(':');
+            const idx = Number(idxStr);
+            const strip = root.querySelector(`[data-strip="${rid}"]`);
+            if (strip) strip.scrollTo({ left: strip.clientWidth * idx, behavior: 'smooth' });
+            th.parentElement.querySelectorAll('.mini-thumb').forEach((m, i) => m.classList.toggle('active', i === idx));
+          });
+        });
+        root.querySelectorAll('[data-strip]').forEach((strip) => {
+          strip.addEventListener('scroll', () => {
+            const idx = Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth));
+            const card = strip.closest('.room-card');
+            if (!card) return;
+            card.querySelectorAll('.mini-thumb').forEach((m, i) => m.classList.toggle('active', i === idx));
+          }, { passive: true });
+        });
+        root.querySelectorAll('[data-open-room]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.activeRoomId = b.dataset.openRoom;
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            render();
+          });
+        });
+        root.querySelectorAll('[data-copy-script]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const room = state.rooms.find((r) => r.id === b.dataset.copyScript);
+            if (room) copyText(room.script || `${room.name}\n${room.location || ''} ${room.highlights || ''}`);
+          });
+        });
+      }
+
+      // Direct Feed: ALL images stacked big and clear right on the page — zero clicks needed!
+      function renderDirectFeed(root, rooms) {
+        root.innerHTML = rooms.map((room) => {
+          const { images, pdfs } = splitMedia(room);
+          if (!images.length && !pdfs.length) return '';
+          return `<section class="feed-section">
+            <div class="feed-header">
+              <div style="min-width:0">
+                <h3>${esc(room.name)}</h3>
+                <div class="sub">${esc([room.category, room.location, room.capacity].filter(Boolean).join(' · '))}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-shrink:0;">
+                <button class="btn sm soft" data-copy-script="${esc(room.id)}">复制话术</button>
+                <button class="btn sm" data-open-room="${esc(room.id)}">详情</button>
+              </div>
+            </div>
+            <div class="feed-stack ${images.length > 1 ? 'grid2' : ''}">
+              ${images.map((im, i) => `<div class="feed-item">
+                <div class="feed-img-box" data-open-lb="${esc(room.id)}:${i}">${imgTagHtml(im, i, room.id)}</div>
+                <div class="feed-caption">
+                  <strong>${esc(im.name || `照片 ${i + 1}`)}</strong>
+                  <span>点击放大</span>
+                </div>
+              </div>`).join('')}
+            </div>
+            ${renderPdfListHtml(pdfs)}
+          </section>`;
+        }).join('');
+
+        bindMediaClicks(root);
+        bindPdfClicks(root);
+        root.querySelectorAll('[data-open-room]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.activeRoomId = b.dataset.openRoom;
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            render();
+          });
+        });
+        root.querySelectorAll('[data-copy-script]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const room = state.rooms.find((r) => r.id === b.dataset.copyScript);
+            if (room) copyText(room.script || room.name);
+          });
+        });
+      }
+
+      // Room Detail Page (All images directly visible stacked + PDFs + WhatsApp script)
+      function renderRoomDetail(root, room) {
+        const { images, pdfs } = splitMedia(room);
+        root.innerHTML = `
+          <div class="detail-back">
+            <button class="btn" id="btnBackHome">← 返回厅房列表</button>
+            <div style="display:flex; gap:6px;">
+              ${state.role === 'admin' && room.driveFolderId ? `<button class="btn soft sm" id="btnSyncRoomFolder">重新同步此文件夹</button>` : ''}
+              ${state.role === 'admin' ? `<button class="btn gold sm" id="btnEditThisRoom">编辑 / 换文件</button>` : ''}
+            </div>
+          </div>
+
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px 16px; margin-bottom:14px; box-shadow:var(--shadow-sm);">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+              <span style="font-size:11.5px; background:var(--ink); color:#F4E5C5; padding:2px 9px; border-radius:999px;">${esc(room.category || '厅房')}</span>
+              <span style="font-size:12px; color:var(--ink-subtle);">${images.length} 张照片${pdfs.length ? ` · ${pdfs.length} 份 PDF` : ''}</span>
+            </div>
+            <h1 style="margin:4px 0 6px; font-size:21px;">${esc(room.name)}</h1>
+            <div class="card-meta" style="margin-bottom:8px;">
+              ${room.location ? `<span>📍 ${esc(room.location)}</span>` : ''}
+              ${room.capacity ? `<span>👥 ${esc(room.capacity)}</span>` : ''}
+            </div>
+            ${room.highlights ? `<div class="card-highlights">${esc(room.highlights)}</div>` : ''}
+          </div>
+
+          ${room.script ? `<div class="script-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:13px; color:var(--gold-dark);">WhatsApp 介绍话术</strong>
+              <button class="btn gold sm" id="btnDetailCopy">一键复制话术</button>
+            </div>
+            <pre>${esc(room.script)}</pre>
+          </div>` : ''}
+
+          <h3 style="font-size:15px; margin:16px 0 10px;">厅房实拍直览（下滑即看 · 点图放大缩放）</h3>
+          ${images.length
+            ? `<div class="feed-stack">${images.map((im, i) => `<div class="feed-item">
+                 <div class="feed-img-box" data-open-lb="${esc(room.id)}:${i}">${imgTagHtml(im, i, room.id)}</div>
+                 <div class="feed-caption">
+                   <strong>${i + 1}. ${esc(im.name || '实拍图')}</strong>
+                   <span>${esc(fmtBytes(im.size))} · 点图缩放</span>
+                 </div>
+               </div>`).join('')}</div>`
+            : `<div class="empty-state">暂未绑定照片</div>`}
+
+          ${pdfs.length ? `<h3 style="font-size:15px; margin:20px 0 8px;">PDF 资料与平面图</h3>${renderPdfListHtml(pdfs)}` : ''}
+        `;
+
+        document.getElementById('btnBackHome').addEventListener('click', () => {
+          state.activeRoomId = null;
+          render();
+        });
+        const copyBtn = document.getElementById('btnDetailCopy');
+        if (copyBtn) copyBtn.addEventListener('click', () => copyText(room.script));
+        const editBtn = document.getElementById('btnEditThisRoom');
+        if (editBtn) editBtn.addEventListener('click', () => openRoomEditor(room.id));
+        const syncBtn = document.getElementById('btnSyncRoomFolder');
+        if (syncBtn) syncBtn.addEventListener('click', () => resyncRoomFolder(room));
+
+        bindMediaClicks(root);
+        bindPdfClicks(root);
+      }
+
+      function renderPdfListHtml(pdfs) {
+        if (!pdfs.length) return '';
+        return `<div class="pdf-list">${pdfs.map((p) => `
+          <div class="pdf-card">
+            <div class="pdf-info">
+              <div class="pdf-icon">PDF</div>
+              <div style="min-width:0">
+                <div class="pdf-name">${esc(p.name || '资料.pdf')}</div>
+                <div class="pdf-size">${esc(fmtBytes(p.size) || 'PDF 文档')}</div>
+              </div>
+            </div>
+            <button class="btn sm soft" data-open-pdf="${esc(p.fileId || p.id)}" data-pdf-name="${esc(p.name || '资料.pdf')}" data-pdf-demo="${esc(p.demoUrl || '')}">预览</button>
+          </div>
+        `).join('')}</div>`;
+      }
+
+      function bindMediaClicks(scope) {
+        scope.querySelectorAll('[data-open-lb]').forEach((box) => {
+          box.addEventListener('click', () => {
+            const [rid, idxStr] = box.dataset.openLb.split(':');
+            const room = state.rooms.find((r) => r.id === rid);
+            if (!room) return;
+            const { images } = splitMedia(room);
+            if (!images.length) return;
+            openLightbox(images, Number(idxStr) || 0);
+          });
+        });
+      }
+
+      function bindPdfClicks(scope) {
+        scope.querySelectorAll('[data-open-pdf]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const fid = btn.dataset.openPdf;
+            const name = btn.dataset.pdfName;
+            const demoUrl = btn.dataset.pdfDemo || '';
+            toast('正在打开 PDF...');
+            try {
+              const url = await resolveFileUrl({ fileId: fid, demoUrl, mimeType: 'application/pdf' });
+              document.getElementById('pdfModalTitle').textContent = name;
+              document.getElementById('pdfFrame').src = url;
+              const dl = document.getElementById('pdfDownloadBtn');
+              dl.href = url;
+              dl.download = name;
+              openModal('pdfModal');
+            } catch (err) {
+              toast('PDF 加载失败：' + err.message);
+            }
+          });
+        });
+      }
+
+      // ---------- Admin Panel ----------
+      function renderAdminPanel(root) {
+        root.innerHTML = `
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:15px; padding:14px 16px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div>
+              <h2 style="margin:0; font-size:17px;">管理员厅房与文件绑定</h2>
+              <div class="hint">可随时新增厅房，直接从 Google Drive（仅限根目录内）勾选照片/PDF 或整夹绑定。</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn" id="btnExportJson">导出备份 JSON</button>
+              <button class="btn gold" id="btnAddRoom">+ 新增厅房</button>
+            </div>
+          </div>
+
+          ${state.rooms.length ? state.rooms.map((room, idx) => {
+            const { images, pdfs } = splitMedia(room);
+            return `<div class="admin-room-row">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:700; font-size:15px;">${esc(room.name)}</div>
+                <div class="hint">${esc(room.category || '未分类')} · ${images.length} 张图 · ${pdfs.length} 份 PDF ${room.driveFolderId ? '· 已整夹自动绑定' : ''}</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${idx > 0 ? `<button class="btn sm" data-move="${idx}:-1">上移</button>` : ''}
+                ${idx < state.rooms.length - 1 ? `<button class="btn sm" data-move="${idx}:1">下移</button>` : ''}
+                <button class="btn sm soft" data-edit="${esc(room.id)}">编辑 / 绑文件</button>
+                <button class="btn sm danger" data-del="${esc(room.id)}">删除</button>
+              </div>
+            </div>`;
+          }).join('') : `<div class="empty-state"><h3>还没有任何厅房</h3><div>点击右上角「+ 新增厅房」开始从 Google Drive 绑定照片。</div></div>`}
+        `;
+
+        document.getElementById('btnAddRoom').addEventListener('click', () => openRoomEditor(null));
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({ version: 1, rooms: state.rooms }, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'gallery_config_backup.json';
+          a.click();
+        });
+        root.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openRoomEditor(b.dataset.edit)));
+        root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+          if (!confirm('确认从图库清单中移除此厅房？（不会删除 Google Drive 里的原照片）')) return;
+          const next = state.rooms.filter((r) => r.id !== b.dataset.del);
+          await persistRooms(next);
+        }));
+        root.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', async () => {
+          const [iStr, dStr] = b.dataset.move.split(':');
+          const i = Number(iStr), j = i + Number(dStr);
+          if (j < 0 || j >= state.rooms.length) return;
+          const next = state.rooms.slice();
+          const tmp = next[i]; next[i] = next[j]; next[j] = tmp;
+          await persistRooms(next);
+        }));
+      }
+
+      async function persistRooms(nextRooms) {
+        try {
+          toast('正在保存到 Google Drive 清单...');
+          await apiPost({ action: 'saveConfig', config: { version: 1, rooms: nextRooms } });
+          state.rooms = nextRooms;
+          toast('已保存并同步到云端');
+          render();
+        } catch (err) {
+          toast('保存失败：' + err.message);
+        }
+      }
+
+      async function resyncRoomFolder(room) {
+        if (!room.driveFolderId) return;
+        try {
+          toast('正在扫描文件夹最新照片...');
+          const data = await apiPost({ action: 'list', folderId: room.driveFolderId });
+          const items = data.files.map((f) => ({
+            fileId: f.id, name: f.name, mimeType: f.mimeType, kind: f.kind, size: f.size
+          }));
+          const next = state.rooms.map((r) => r.id === room.id ? Object.assign({}, r, { items }) : r);
+          await persistRooms(next);
+        } catch (err) {
+          toast('同步失败：' + err.message);
+        }
+      }
+
+      // ---------- Room Editor ----------
+      function openRoomEditor(roomId) {
+        state.editingRoomId = roomId;
+        const existing = roomId ? state.rooms.find((r) => r.id === roomId) : null;
+        state.editingDraft = existing
+          ? JSON.parse(JSON.stringify(existing))
+          : { id: 'r_' + Date.now(), name: '', category: '追思厅', location: '', capacity: '', highlights: '', script: '', driveFolderId: '', items: [] };
+
+        document.getElementById('roomEditorTitle').textContent = existing ? '编辑厅房资料' : '新增厅房';
+        document.getElementById('editRoomName').value = state.editingDraft.name || '';
+        document.getElementById('editRoomCat').value = state.editingDraft.category || '';
+        document.getElementById('editRoomCap').value = state.editingDraft.capacity || '';
+        document.getElementById('editRoomLoc').value = state.editingDraft.location || '';
+        document.getElementById('editRoomHighlights').value = state.editingDraft.highlights || '';
+        document.getElementById('editRoomScript').value = state.editingDraft.script || '';
+        refreshDraftBindingUI();
+        openModal('roomEditorModal');
+      }
+
+      function refreshDraftBindingUI() {
+        const items = state.editingDraft.items || [];
+        const imgs = items.filter((x) => x.kind !== 'pdf').length;
+        const pdfs = items.filter((x) => x.kind === 'pdf').length;
+        document.getElementById('editBindingSummary').textContent = items.length
+          ? `已绑定 ${imgs} 张照片、${pdfs} 份 PDF${state.editingDraft.driveFolderId ? '（整夹自动同步模式）' : ''}`
+          : '尚未绑定文件';
+        const box = document.getElementById('editItemsPreview');
+        box.innerHTML = items.slice(0, 30).map((it, idx) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; background:var(--surface); padding:4px 8px; border-radius:7px; border:1px solid var(--border);">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${it.kind === 'pdf' ? '📄' : '🖼️'} ${esc(it.name)}</span>
+            <button class="link-btn" style="color:var(--danger);" data-rm-item="${idx}">移除</button>
+          </div>
+        `).join('') + (items.length > 30 ? `<div class="hint">其余 ${items.length - 30} 项已隐藏预览</div>` : '');
+        box.querySelectorAll('[data-rm-item]').forEach((b) => {
+          b.addEventListener('click', () => {
+            state.editingDraft.items.splice(Number(b.dataset.rmItem), 1);
+            state.editingDraft.driveFolderId = '';
+            refreshDraftBindingUI();
+          });
+        });
+      }
+
+      document.getElementById('btnSaveRoom').addEventListener('click', async () => {
+        const name = document.getElementById('editRoomName').value.trim();
+        if (!name) return toast('请填写厅房名称');
+        state.editingDraft.name = name;
+        state.editingDraft.category = document.getElementById('editRoomCat').value.trim() || '未分类';
+        state.editingDraft.capacity = document.getElementById('editRoomCap').value.trim();
+        state.editingDraft.location = document.getElementById('editRoomLoc').value.trim();
+        state.editingDraft.highlights = document.getElementById('editRoomHighlights').value.trim();
+        state.editingDraft.script = document.getElementById('editRoomScript').value.trim();
+
+        const next = state.editingRoomId
+          ? state.rooms.map((r) => r.id === state.editingRoomId ? state.editingDraft : r)
+          : state.rooms.concat([state.editingDraft]);
+
+        await persistRooms(next);
+        closeModal('roomEditorModal');
+      });
+
+      // ---------- Drive Picker ----------
+      document.getElementById('btnOpenPicker').addEventListener('click', async () => {
+        state.pickerSelected = new Map();
+        (state.editingDraft.items || []).forEach((it) => state.pickerSelected.set(it.fileId, it));
+        state.pickerStack = [];
+        updatePickerCount();
+        openModal('pickerModal');
+        await loadPickerFolder('');
+      });
+
+      function updatePickerCount() {
+        document.getElementById('pickerCountLabel').textContent = `已勾选 ${state.pickerSelected.size} 个文件`;
+      }
+
+      async function loadPickerFolder(folderId, pushLabel) {
+        const body = document.getElementById('pickerBody');
+        body.innerHTML = `<div class="empty-state" style="padding:24px;">读取 Google Drive 目录中...</div>`;
+        try {
+          const data = await apiPost({ action: 'list', folderId });
+          state.pickerCurrentData = data;
+          state.pickerFolderId = data.folderId;
+
+          if (data.isRoot) {
+            state.pickerStack = [{ id: data.folderId, name: data.folderName || '根目录' }];
+          } else if (pushLabel) {
+            state.pickerStack.push({ id: data.folderId, name: data.folderName });
+          }
+
+          document.getElementById('pickerCrumbs').innerHTML = state.pickerStack.map((c, idx) =>
+            `${idx > 0 ? '<span>›</span>' : ''}<button class="link-btn" data-crumb="${idx}">${esc(c.name)}</button>`
+          ).join('');
+          document.querySelectorAll('[data-crumb]').forEach((b) => {
+            b.addEventListener('click', async () => {
+              const i = Number(b.dataset.crumb);
+              const target = state.pickerStack[i];
+              state.pickerStack = state.pickerStack.slice(0, i + 1);
+              await loadPickerFolder(target.id, false);
+            });
+          });
+
+          const folderHtml = data.folders.map((f) => `
+            <div class="picker-row" data-enter-folder="${esc(f.id)}">
+              <div class="picker-left">
+                <span>📁</span>
+                <span class="picker-name">${esc(f.name)}</span>
+              </div>
+              <span style="font-size:12px; color:var(--ink-subtle);">进入 ›</span>
+            </div>
+          `).join('');
+
+          const fileHtml = data.files.map((f) => {
+            const sel = state.pickerSelected.has(f.id);
+            return `<div class="picker-row ${sel ? 'selected' : ''}" data-toggle-file="${esc(f.id)}">
+              <div class="picker-left">
+                <input type="checkbox" ${sel ? 'checked' : ''} style="width:16px;height:16px;pointer-events:none;" />
+                <span>${f.kind === 'pdf' ? '📄' : '🖼️'}</span>
+                <span class="picker-name">${esc(f.name)}</span>
+              </div>
+              <span style="font-size:11.5px; color:var(--ink-subtle); flex-shrink:0;">${esc(fmtBytes(f.size))}</span>
+            </div>`;
+          }).join('');
+
+          body.innerHTML = (folderHtml + fileHtml) || `<div class="empty-state" style="padding:20px;">此文件夹内暂无子文件夹或图片/PDF</div>`;
+
+          body.querySelectorAll('[data-enter-folder]').forEach((row) => {
+            row.addEventListener('click', () => loadPickerFolder(row.dataset.enterFolder, true));
+          });
+          body.querySelectorAll('[data-toggle-file]').forEach((row) => {
+            row.addEventListener('click', () => {
+              const fid = row.dataset.toggleFile;
+              const fileObj = data.files.find((x) => x.id === fid);
+              if (!fileObj) return;
+              if (state.pickerSelected.has(fid)) {
+                state.pickerSelected.delete(fid);
+                row.classList.remove('selected');
+                row.querySelector('input').checked = false;
+              } else {
+                state.pickerSelected.set(fid, {
+                  fileId: fileObj.id, name: fileObj.name, mimeType: fileObj.mimeType,
+                  kind: fileObj.kind, size: fileObj.size
+                });
+                row.classList.add('selected');
+                row.querySelector('input').checked = true;
+              }
+              updatePickerCount();
+            });
+          });
+        } catch (err) {
+          body.innerHTML = `<div class="status-box err">读取失败：${esc(err.message)}</div>`;
+        }
+      }
+
+      document.getElementById('btnSelectAllFiles').addEventListener('click', () => {
+        if (!state.pickerCurrentData) return;
+        state.pickerCurrentData.files.forEach((f) => {
+          state.pickerSelected.set(f.id, {
+            fileId: f.id, name: f.name, mimeType: f.mimeType, kind: f.kind, size: f.size
+          });
+        });
+        updatePickerCount();
+        loadPickerFolder(state.pickerFolderId, false);
+      });
+
+      document.getElementById('btnClearPicked').addEventListener('click', () => {
+        state.pickerSelected.clear();
+        updatePickerCount();
+        loadPickerFolder(state.pickerFolderId, false);
+      });
+
+      document.getElementById('btnBindCurrentFolder').addEventListener('click', () => {
+        if (!state.pickerCurrentData) return;
+        const files = state.pickerCurrentData.files || [];
+        state.editingDraft.driveFolderId = state.pickerCurrentData.folderId;
+        state.editingDraft.items = files.map((f) => ({
+          fileId: f.id, name: f.name, mimeType: f.mimeType, kind: f.kind, size: f.size
+        }));
+        refreshDraftBindingUI();
+        closeModal('pickerModal');
+        toast(`已整夹绑定「${state.pickerCurrentData.folderName}」（${files.length} 个文件）`);
+      });
+
+      document.getElementById('btnConfirmPicker').addEventListener('click', () => {
+        state.editingDraft.driveFolderId = '';
+        state.editingDraft.items = Array.from(state.pickerSelected.values());
+        refreshDraftBindingUI();
+        closeModal('pickerModal');
+        toast(`已确认勾选 ${state.editingDraft.items.length} 个文件`);
+      });
+
+      // ---------- Settings & Auth ----------
+      async function refreshConnModalUI() {
+        document.getElementById('inputApiUrl').value = state.apiUrl;
+        document.getElementById('inputAccessKey').value = state.key;
+        const box = document.getElementById('connStatusBox');
+        if (state.role === 'admin') {
+          box.className = 'status-box ok';
+          box.textContent = `已以管理员身份连接 · 根目录：${state.rootName || '已授权'}`;
+        } else if (state.role === 'viewer') {
+          box.className = 'status-box ok';
+          box.textContent = `已以同事只读身份连接 · 根目录：${state.rootName || '已授权'}`;
+        } else {
+          box.className = 'status-box';
+          box.textContent = '未连接真实后端（当前显示示例演示厅房）';
+        }
+        const cnt = await idbCount();
+        document.getElementById('cacheInfoText').textContent = `本地已缓存 ${cnt} 个照片/PDF，二次打开无需重新拉取。`;
+      }
+
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        refreshConnModalUI();
+        openModal('settingsModal');
+      });
+      document.getElementById('btnBannerConnect').addEventListener('click', () => {
+        refreshConnModalUI();
+        openModal('settingsModal');
+      });
+
+      document.getElementById('btnTestPing').addEventListener('click', async () => {
+        const url = document.getElementById('inputApiUrl').value.trim();
+        const box = document.getElementById('connStatusBox');
+        if (!url) {
+          box.className = 'status-box err';
+          box.textContent = '请先填入以 /exec 结尾的 Apps Script 接口网址';
+          return;
+        }
+        state.apiUrl = url;
+        box.className = 'status-box';
+        box.textContent = '正在测试连通性...';
+        try {
+          const d = await apiPost({ action: 'ping' });
+          box.className = 'status-box ok';
+          box.textContent = `接口在线（v${d.version || '2.0'}）！请输入口令并点击「登录并同步图库」。`;
+        } catch (err) {
+          box.className = 'status-box err';
+          box.textContent = '连接失败：' + err.message;
+        }
+      });
+
+      async function loginAndSync(silent) {
+        const box = document.getElementById('connStatusBox');
+        if (!silent) {
+          state.apiUrl = document.getElementById('inputApiUrl').value.trim();
+          state.key = document.getElementById('inputAccessKey').value.trim();
+        }
+        if (!state.apiUrl || !state.key) {
+          if (!silent) {
+            box.className = 'status-box err';
+            box.textContent = '请填写完整的接口网址与访问口令';
+          }
+          return false;
+        }
+        try {
+          const auth = await apiPost({ action: 'auth' });
+          state.role = auth.role;
+          state.rootName = auth.rootName || '';
+          localStorage.setItem(LS_API, state.apiUrl);
+          localStorage.setItem(LS_KEY, state.key);
+          localStorage.setItem(LS_ROLE, state.role);
+
+          const cfgRes = await apiPost({ action: 'getConfig' });
+          state.rooms = (cfgRes.config && Array.isArray(cfgRes.config.rooms)) ? cfgRes.config.rooms : [];
+          if (!silent) {
+            toast(`登录成功（${state.role === 'admin' ? '管理员' : '同事只读'}）`);
+            closeModal('settingsModal');
+          }
+          render();
+          return true;
+        } catch (err) {
+          if (!silent) {
+            box.className = 'status-box err';
+            box.textContent = '登录失败：' + err.message;
+          } else {
+            state.role = 'demo';
+            state.rooms = DEMO_ROOMS;
+            toast('自动连接失败，已切回演示预览：' + err.message);
+            render();
+          }
+          return false;
+        }
+      }
+
+      document.getElementById('btnConnectLogin').addEventListener('click', () => loginAndSync(false));
+
+      document.getElementById('btnDisconnect').addEventListener('click', () => {
+        localStorage.removeItem(LS_KEY);
+        localStorage.removeItem(LS_ROLE);
+        state.key = '';
+        state.role = 'demo';
+        state.rooms = DEMO_ROOMS;
+        state.activeRoomId = null;
+        state.tab = 'overview';
+        closeModal('settingsModal');
+        toast('已退出，切回演示预览模式');
+        render();
+      });
+
+      document.getElementById('btnClearCache').addEventListener('click', async () => {
+        await idbClear();
+        refreshConnModalUI();
+        toast('已清空本地图片缓存');
+        render();
+      });
+
+      // ---------- Topbar / Search / Tabs ----------
+      document.getElementById('btnHomeLogo').addEventListener('click', () => {
+        state.activeRoomId = null;
+        state.tab = 'overview';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        render();
+      });
+      document.querySelectorAll('.mode-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.tab = btn.dataset.tab;
+          render();
+        });
+      });
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        render();
+      });
+      document.getElementById('btnRefresh').addEventListener('click', async () => {
+        if (state.role === 'demo') {
+          toast('当前为演示预览模式；连接后端后即可同步真实图库');
+          return;
+        }
+        toast('正在同步最新清单...');
+        try {
+          const cfgRes = await apiPost({ action: 'getConfig' });
+          state.rooms = (cfgRes.config && Array.isArray(cfgRes.config.rooms)) ? cfgRes.config.rooms : [];
+          toast('已同步最新厅房清单');
+          render();
+        } catch (err) {
+          toast('同步失败：' + err.message);
+        }
+      });
+
+      // ---------- Lightbox with Pinch-to-Zoom, Double-tap & Drag ----------
+      let lbScale = 1, lbX = 0, lbY = 0;
+      let startDist = 0, startScale = 1;
+      let isDragging = false, dragStartX = 0, dragStartY = 0, origX = 0, origY = 0;
+      let lastTap = 0;
+      const lbEl = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lbImg');
+      const lbStage = document.getElementById('lbStage');
+
+      function applyLbTransform() {
+        lbScale = Math.max(1, Math.min(5, lbScale));
+        if (lbScale === 1) { lbX = 0; lbY = 0; }
+        lbImg.style.transform = `translate3d(${lbX}px, ${lbY}px, 0) scale(${lbScale})`;
+      }
+
+      async function showLbSlide() {
+        const list = state.lightboxList;
+        const idx = state.lightboxIdx;
+        const item = list[idx];
+        if (!item) return;
+        lbScale = 1; lbX = 0; lbY = 0; applyLbTransform();
+        document.getElementById('lbTitle').textContent = item.name || '实拍预览';
+        document.getElementById('lbCounter').textContent = `${idx + 1} / ${list.length}`;
+        document.getElementById('lbPrev').style.display = list.length > 1 ? 'flex' : 'none';
+        document.getElementById('lbNext').style.display = list.length > 1 ? 'flex' : 'none';
+        try {
+          lbImg.src = await resolveFileUrl(item);
+        } catch (err) {
+          toast('原图加载失败：' + err.message);
+        }
+      }
+
+      function openLightbox(items, startIdx) {
+        state.lightboxList = items;
+        state.lightboxIdx = startIdx;
+        lbEl.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        showLbSlide();
+      }
+      function closeLightbox() {
+        lbEl.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      document.getElementById('lbClose').addEventListener('click', closeLightbox);
+      document.getElementById('lbPrev').addEventListener('click', () => {
+        state.lightboxIdx = (state.lightboxIdx - 1 + state.lightboxList.length) % state.lightboxList.length;
+        showLbSlide();
+      });
+      document.getElementById('lbNext').addEventListener('click', () => {
+        state.lightboxIdx = (state.lightboxIdx + 1) % state.lightboxList.length;
+        showLbSlide();
+      });
+      document.getElementById('lbZoomIn').addEventListener('click', () => { lbScale += 0.6; applyLbTransform(); });
+      document.getElementById('lbZoomOut').addEventListener('click', () => { lbScale -= 0.6; applyLbTransform(); });
+      document.getElementById('lbZoomReset').addEventListener('click', () => { lbScale = 1; lbX = 0; lbY = 0; applyLbTransform(); });
+
+      lbStage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        lbScale += e.deltaY < 0 ? 0.25 : -0.25;
+        applyLbTransform();
+      }, { passive: false });
+
+      lbStage.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          startDist = Math.hypot(dx, dy);
+          startScale = lbScale;
+          isDragging = false;
+        } else if (e.touches.length === 1) {
+          const now = Date.now();
+          if (now - lastTap < 280) {
+            lbScale = lbScale > 1.2 ? 1 : 2.4;
+            lbX = 0; lbY = 0;
+            applyLbTransform();
+          }
+          lastTap = now;
+          isDragging = true;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+          origX = lbX; origY = lbY;
+        }
+      }, { passive: true });
+
+      lbStage.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && startDist > 0) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          lbScale = startScale * (Math.hypot(dx, dy) / startDist);
+          applyLbTransform();
+        } else if (e.touches.length === 1 && isDragging && lbScale > 1) {
+          lbX = origX + (e.touches[0].clientX - dragStartX);
+          lbY = origY + (e.touches[0].clientY - dragStartY);
+          applyLbTransform();
+        }
+      }, { passive: true });
+
+      lbStage.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0 && isDragging && lbScale === 1 && e.changedTouches.length === 1) {
+          const dx = e.changedTouches[0].clientX - dragStartX;
+          if (Math.abs(dx) > 65 && state.lightboxList.length > 1) {
+            state.lightboxIdx = dx < 0
+              ? (state.lightboxIdx + 1) % state.lightboxList.length
+              : (state.lightboxIdx - 1 + state.lightboxList.length) % state.lightboxList.length;
+            showLbSlide();
+          }
+        }
+        isDragging = false;
+      }, { passive: true });
+
+      // ---------- Init ----------
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      if (state.apiUrl && state.key && state.role !== 'demo') {
+        render();
+        loginAndSync(true);
+      } else {
+        state.role = 'demo';
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>
