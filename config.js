@@ -10,7 +10,7 @@ window.GALLERY_CONFIG = {
   APP_TITLE: '富贵山庄 · 厅房图库',
   APP_SUBTITLE: '实拍直览 · 云端同步',
   // 部署好 Apps Script 后，把获得的 /exec 网址填到下面引号里（团队打开即可免填网址）：
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwKgvLaOHfHoN-hk6WsXe2xr864x-A52md3CO2J-VJS3gMVWPmagYhydTUv_c5zoQ0l/exec',
   // 单次并发拉取图片数量（手机端建议 3，避免卡顿）
   IMAGE_CONCURRENCY: 3,
   // 快捷园区标签（访问网址后加 #semenyih 等即可直达对应园区筛选）
