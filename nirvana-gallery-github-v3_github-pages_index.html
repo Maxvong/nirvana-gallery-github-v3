@@ -1,0 +1,2752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#26221D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="厅房图库" />
+  <title>富贵山庄 · 厅房图库</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --bg-soft: #F2ECE1;
+      --surface: #FFFFFF;
+      --ink: #26221D;
+      --ink-muted: #6E6458;
+      --ink-subtle: #9A8E7F;
+      --gold: #B68F4C;
+      --gold-dark: #8E6C31;
+      --gold-soft: #F6EFE0;
+      --border: #E5DBC8;
+      --danger: #B3423C;
+      --danger-soft: #FBECEA;
+      --ok: #2E7454;
+      --ok-soft: #E9F5EE;
+      --shadow: 0 6px 24px rgba(38, 34, 29, 0.06);
+      --shadow-sm: 0 2px 10px rgba(38, 34, 29, 0.05);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    button, input, textarea, select { font-family: inherit; }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(38, 34, 29, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #F8F3E9;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      border-bottom: 1px solid rgba(214, 181, 118, 0.28);
+    }
+    .topbar-inner {
+      max-width: 1000px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
+    .brand img {
+      width: 34px; height: 34px; border-radius: 9px;
+      border: 1px solid rgba(214, 181, 118, 0.45); flex-shrink: 0;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: 0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: #D8BE8C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .status-badge {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid rgba(214, 181, 118, 0.45); color: #E8CF9A;
+      background: rgba(182, 143, 76, 0.14); white-space: nowrap;
+    }
+    .status-badge.ok { border-color: rgba(114, 204, 158, 0.45); color: #B8EED1; background: rgba(46, 116, 84, 0.28); }
+    .icon-btn {
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+      color: #F8F3E9; border-radius: 10px; padding: 6px 10px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+    }
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn.gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+
+    /* Banner */
+    .demo-banner {
+      background: linear-gradient(90deg, #F6EFE0, #EFE3C8);
+      border-bottom: 1px solid var(--border);
+      color: #5E4720; font-size: 12px; padding: 8px 14px;
+    }
+    .demo-banner-inner {
+      max-width: 1000px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .link-btn {
+      background: none; border: none; color: var(--gold-dark);
+      font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: underline; padding: 2px 0;
+    }
+
+    /* Main container */
+    .container { max-width: 1000px; margin: 0 auto; padding: 12px 14px 92px; }
+
+    /* Park hero strip (#semenyih etc.) */
+    .park-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .park-bar-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    }
+    .park-heading { font-size: 13px; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .park-heading span.count { font-size: 11.5px; font-weight: 500; color: var(--ink-subtle); }
+    .park-share-btn {
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink-muted);
+      border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .park-share-btn:active { transform: scale(0.96); }
+    .pills {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      flex-shrink: 0; border: 1px solid var(--border); background: var(--bg);
+      color: var(--ink-muted); padding: 6px 13px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .pill.active {
+      background: var(--ink); border-color: var(--ink); color: #F5E6C8;
+    }
+    .pill.park.active {
+      background: var(--gold); border-color: var(--gold); color: #fff;
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      background: var(--bg-soft); padding: 4px; border-radius: 12px; margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+    .mode-tabs.three { grid-template-columns: repeat(3, 1fr); }
+    .mode-tab {
+      border: none; background: transparent; color: var(--ink-muted);
+      padding: 8px 8px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mode-tab.active {
+      background: var(--surface); color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Toolbar */
+    .toolbar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+    .search-row { display: flex; gap: 8px; }
+    .search-input {
+      flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 14px; color: var(--ink); outline: none;
+    }
+    .search-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(182, 143, 76, 0.16); }
+
+    /* Room Cards */
+    .rooms-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 720px) { .rooms-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .room-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    }
+    .card-gallery { position: relative; background: #EFE9DF; }
+    .card-strip {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory;
+      scrollbar-width: none; aspect-ratio: 16 / 10;
+    }
+    .card-strip::-webkit-scrollbar { display: none; }
+    .card-slide {
+      flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: center;
+      position: relative; overflow: hidden; background: #EAE2D3;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card-slide img {
+      width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in;
+    }
+    .strip-badge {
+      position: absolute; top: 10px; left: 10px; z-index: 2;
+      background: rgba(38, 34, 29, 0.78); color: #F5E5C4;
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      backdrop-filter: blur(4px); max-width: 68%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .fav-btn {
+      position: absolute; top: 9px; right: 9px; z-index: 2;
+      width: 32px; height: 32px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(38, 34, 29, 0.56); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; cursor: pointer; backdrop-filter: blur(4px);
+    }
+    .fav-btn.on { background: rgba(182, 143, 76, 0.94); border-color: #E8CF9A; }
+    .count-badge {
+      position: absolute; bottom: 10px; right: 10px; z-index: 2;
+      background: rgba(38, 34, 29, 0.76); color: #fff;
+      font-size: 11px; padding: 3px 9px; border-radius: 999px;
+    }
+    .swipe-hint {
+      position: absolute; bottom: 10px; left: 10px; z-index: 2;
+      background: rgba(38, 34, 29, 0.6); color: #F5E5C4;
+      font-size: 10.5px; padding: 2px 8px; border-radius: 999px;
+    }
+    .thumb-row {
+      display: flex; gap: 6px; padding: 8px 10px 0; overflow-x: auto; scrollbar-width: none;
+    }
+    .thumb-row::-webkit-scrollbar { display: none; }
+    .mini-thumb {
+      width: 58px; height: 42px; flex-shrink: 0; border-radius: 7px; overflow: hidden;
+      border: 1.5px solid transparent; background: #EAE2D3; cursor: pointer;
+    }
+    .mini-thumb.active { border-color: var(--gold); }
+    .mini-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .card-body { padding: 12px 14px 14px; flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 17px; font-weight: 700; margin: 0; color: var(--ink); line-height: 1.3; }
+    .card-zone-tag {
+      font-size: 11px; font-weight: 600; color: var(--gold-dark); background: var(--gold-soft);
+      border: 1px solid #E2D1AE; border-radius: 999px; padding: 2px 8px; white-space: nowrap; flex-shrink: 0;
+    }
+    .card-meta { font-size: 12.5px; color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: 5px 12px; }
+    .card-highlights {
+      font-size: 13px; color: #4C443A; background: var(--bg);
+      padding: 8px 10px; border-radius: 10px; border: 1px solid #ECE3D4;
+      white-space: pre-line;
+    }
+    .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: #F5E6C8; }
+    .btn.gold { background: var(--gold); border-color: var(--gold); color: #fff; }
+    .btn.soft { background: var(--gold-soft); border-color: #E2D1AE; color: var(--gold-dark); }
+    .btn.danger { background: var(--danger-soft); border-color: #EBC6C3; color: var(--danger); }
+    .btn.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn.flex { flex: 1; }
+
+    /* Direct Feed View */
+    .feed-section { margin-bottom: 22px; }
+    .feed-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
+      position: sticky; top: 56px; z-index: 20;
+    }
+    .feed-header h3 { margin: 0; font-size: 15px; }
+    .feed-header .sub { font-size: 11.5px; color: var(--ink-muted); }
+    .feed-stack { display: flex; flex-direction: column; gap: 12px; }
+    @media (min-width: 760px) {
+      .feed-stack.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    }
+    .feed-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      overflow: hidden; box-shadow: var(--shadow-sm);
+    }
+    .feed-img-box {
+      width: 100%; min-height: 200px; background: #EFE9DF;
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .feed-img-box img {
+      width: 100%; height: auto; max-height: 76vh; object-fit: contain; display: block;
+      background: #F4EFE6; cursor: zoom-in;
+    }
+    .feed-caption {
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 12px; color: var(--ink-muted); border-top: 1px solid #F0E8DA; flex-wrap: wrap;
+    }
+    .feed-caption strong { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 65%; }
+    .cover-pill {
+      position: absolute; top: 10px; left: 10px; z-index: 2;
+      background: var(--gold); color: #fff; font-size: 11px; font-weight: 700;
+      padding: 2px 9px; border-radius: 999px;
+    }
+
+    /* Loading skeleton */
+    .img-skeleton {
+      width: 100%; height: 100%; min-height: 190px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: var(--ink-subtle); font-size: 12px; padding: 12px; text-align: center;
+      background: linear-gradient(110deg, #EFE9DF 30%, #F7F2EA 50%, #EFE9DF 70%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    .img-skeleton.error { animation: none; background: #F5ECE6; color: var(--danger); }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+    /* PDF cards */
+    .pdf-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .pdf-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .pdf-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .pdf-icon {
+      width: 38px; height: 38px; border-radius: 9px; background: #F8E9E7; color: #B3423C;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; flex-shrink: 0;
+    }
+    .pdf-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pdf-size { font-size: 11.5px; color: var(--ink-subtle); }
+
+    /* Detail view */
+    .detail-back { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .detail-hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    }
+    .detail-hero h2 { margin: 6px 0 6px; font-size: 20px; }
+    .script-box {
+      background: var(--gold-soft); border: 1px solid #E2D1AE; border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 14px;
+    }
+    .script-box pre {
+      margin: 6px 0 10px; white-space: pre-wrap; word-break: break-word;
+      font-family: inherit; font-size: 13.5px; color: #3D3121;
+    }
+
+    /* Management Dashboard (rendered ONLY after secret passcode verification) */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    @media (min-width: 600px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; text-align: center;
+    }
+    .stat-num { font-size: 21px; font-weight: 800; color: var(--ink); }
+    .stat-label { font-size: 11.5px; color: var(--ink-muted); }
+    .mgr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .mgr-list { display: flex; flex-direction: column; gap: 10px; }
+    .mgr-row {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 9px; box-shadow: var(--shadow-sm);
+    }
+    .mgr-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .mgr-row-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .mgr-row-meta { font-size: 12px; color: var(--ink-muted); margin-top: 3px; }
+    .mgr-row-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sync-tag {
+      font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+      background: var(--ok-soft); color: var(--ok); border: 1px solid #C6E3D3; white-space: nowrap;
+    }
+    .sync-tag.local { background: var(--bg-soft); color: var(--ink-muted); border-color: var(--border); }
+
+    /* Login gate (shown when config.js API_URL is pre-set & user not yet logged in) */
+    .gate-wrap {
+      min-height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px 60px;
+    }
+    .gate-card {
+      width: 100%; max-width: 400px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 22px; padding: 28px 22px 22px;
+      box-shadow: var(--shadow); text-align: center;
+    }
+    .gate-card img {
+      width: 68px; height: 68px; border-radius: 18px;
+      border: 1px solid rgba(182, 143, 76, 0.4); margin-bottom: 12px;
+    }
+    .gate-card h1 { font-size: 20px; margin: 0 0 4px; }
+    .gate-card p.sub { font-size: 13px; color: var(--ink-muted); margin: 0 0 18px; }
+    .gate-card .field { text-align: left; }
+
+    /* Empty state */
+    .empty-state {
+      background: var(--surface); border: 1px dashed var(--border); border-radius: 16px;
+      padding: 36px 20px; text-align: center; color: var(--ink-muted);
+    }
+    .empty-state h3 { margin: 6px 0; color: var(--ink); font-size: 16px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80; background: rgba(20, 17, 14, 0.56);
+      display: none; align-items: flex-end; justify-content: center; padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 680px) { .modal-backdrop { align-items: center; padding: 18px; } }
+    .modal {
+      background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh;
+      border-radius: 22px 22px 0 0; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.28);
+    }
+    @media (min-width: 680px) { .modal { border-radius: 20px; max-height: 88vh; } }
+    .modal-head {
+      padding: 15px 18px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-head h2 { margin: 0; font-size: 17px; }
+    .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #4A4035; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 14.5px; outline: none;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--gold); box-shadow: 0 0 0 3px rgba(182, 143, 76, 0.14);
+    }
+    .field textarea { min-height: 78px; resize: vertical; }
+    .field-hint { font-size: 12px; color: var(--ink-subtle); margin-top: 5px; line-height: 1.45; }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 48px; }
+    .pw-eye {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; color: var(--ink-muted);
+      padding: 6px 8px; font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+    @media (min-width: 520px) { .two-col { grid-template-columns: 1fr 1fr; } }
+
+    .alert-box {
+      border-radius: 12px; padding: 10px 13px; font-size: 13px; line-height: 1.48;
+      margin-bottom: 14px; border: 1px solid transparent;
+    }
+    .alert-box.err { background: var(--danger-soft); border-color: #EBC6C3; color: var(--danger); }
+    .alert-box.ok { background: var(--ok-soft); border-color: #C4E2D0; color: var(--ok); }
+    .alert-box.info { background: var(--gold-soft); border-color: #E2D1AE; color: #5E4720; }
+
+    .settings-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0 14px; }
+    .cache-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .cache-row strong { font-size: 13.5px; color: var(--ink); display: block; }
+    .cache-row .desc { font-size: 12px; color: var(--ink-subtle); }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink-muted);
+      border-radius: 999px; padding: 3px 10px; font-size: 11.5px; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--gold); color: var(--gold-dark); }
+
+    .bind-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .bind-box h4 { margin: 0 0 8px; font-size: 13.5px; color: var(--ink); }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); margin: 6px 0; }
+    .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--gold); }
+
+    /* Drive picker rows */
+    .picker-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+    .picker-item {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+    }
+    .picker-item.selected { border-color: var(--gold); background: var(--gold-soft); }
+    .picker-item-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .picker-item-name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .picker-item-meta { font-size: 11.5px; color: var(--ink-subtle); }
+    .breadcrumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--ink-muted); margin-bottom: 8px; }
+    .crumb { background: none; border: none; color: var(--gold-dark); font-weight: 600; cursor: pointer; padding: 2px 3px; font-size: 12px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 120; background: rgba(12, 10, 8, 0.96);
+      display: none; flex-direction: column; color: #fff; touch-action: none;
+    }
+    .lightbox.open { display: flex; }
+    .lb-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      background: rgba(0,0,0,0.4);
+    }
+    .lb-meta { font-size: 12.5px; color: #E8DFD0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-stage {
+      flex: 1; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-stage img {
+      max-width: 100%; max-height: 100%; object-fit: contain;
+      transform-origin: center center; user-select: none; -webkit-user-drag: none;
+    }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 42px; height: 42px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.45);
+      color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .lb-nav.prev { left: 10px; }
+    .lb-nav.next { right: 10px; }
+    .lb-bottom {
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+      background: rgba(0,0,0,0.4);
+    }
+
+    /* PDF Viewer */
+    .pdf-frame {
+      width: 100%; height: 68vh; border: 1px solid var(--border);
+      border-radius: 12px; background: #fff;
+    }
+
+    /* Discreet floating exit-preview pill (only visible when max previews viewer mode) */
+    .preview-pill {
+      position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%); z-index: 60;
+      background: var(--ink); color: #F5E6C8; border: 1px solid var(--gold);
+      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 6px 22px rgba(0,0,0,0.25); cursor: pointer; display: none;
+    }
+    .preview-pill.show { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(16px); opacity: 0; pointer-events: none;
+      z-index: 150; background: rgba(38, 34, 29, 0.94); color: #F8F3E9;
+      padding: 9px 16px; border-radius: 999px; font-size: 13px; max-width: 90vw; text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22); transition: all 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <img src="./icon-192.png" alt="logo" />
+        <div class="brand-text">
+          <div class="brand-title" id="appTitle">富贵山庄 · 厅房图库</div>
+          <div class="brand-sub" id="appSubtitle">实拍直览 · 云端同步</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="status-badge" id="statusBadge">预览模式</span>
+        <button class="icon-btn gold" id="openSettingsBtn" type="button">连接 / 设置</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-banner hidden" id="demoBanner">
+    <div class="demo-banner-inner">
+      <span>当前为离线演示预览模式（接入后端后可实时同步 Google Drive 实拍照片与 PDF）。</span>
+      <button class="link-btn" id="bannerConfigBtn" type="button">填写接口网址</button>
+    </div>
+  </div>
+
+  <!-- Optional login gate when API_URL is pre-configured in config.js and user is not logged in -->
+  <div id="gateView" class="gate-wrap hidden">
+    <div class="gate-card">
+      <img src="./icon-192.png" alt="logo" />
+      <h1 id="gateTitle">富贵山庄 · 厅房图库</h1>
+      <p class="sub" id="gateSub">输入访问口令后即可浏览最新厅房实拍与资料</p>
+      <div id="gateAlert" class="alert-box err hidden"></div>
+      <div class="field">
+        <label for="gatePasscode">访问口令</label>
+        <div class="pw-wrap">
+          <input id="gatePasscode" type="password" placeholder="请输入访问口令" autocomplete="current-password" />
+          <button type="button" class="pw-eye" data-toggle-pw="gatePasscode">显示</button>
+        </div>
+        <div class="field-hint">口令仅保存在本机浏览器中，不会上传至公开页面。</div>
+      </div>
+      <button class="btn gold" style="width:100%;padding:11px;font-size:14.5px;" id="gateLoginBtn" type="button">进入图库</button>
+      <div style="margin-top:14px;">
+        <button class="link-btn" id="gateOpenSettingsBtn" type="button">连接 / 设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="container hidden" id="mainApp">
+    <!-- Multi-park #hash Navigation Bar -->
+    <section class="park-bar" id="parkBar">
+      <div class="park-bar-head">
+        <div class="park-heading">
+          <span id="activeParkLabel">全部园区</span>
+          <span class="count" id="activeParkCount"></span>
+        </div>
+        <button class="park-share-btn" id="copyParkLinkBtn" type="button">复制链接</button>
+      </div>
+      <div class="pills" id="parkPills"></div>
+    </section>
+
+    <!-- View Mode Tabs (2 tabs for normal users; 3rd tab dynamically shown ONLY for verified management sessions) -->
+    <nav class="mode-tabs" id="modeTabs">
+      <button class="mode-tab active" data-tab="overview" type="button">厅房总览</button>
+      <button class="mode-tab" data-tab="feed" type="button">大图直览</button>
+    </nav>
+
+    <!-- Browse Toolbar -->
+    <section class="toolbar" id="browseToolbar">
+      <div class="search-row">
+        <input class="search-input" id="searchInput" type="search" placeholder="搜索厅房名称、位置、亮点或关键词…" />
+        <button class="btn sm" id="refreshListBtn" type="button" title="刷新列表">刷新</button>
+      </div>
+      <div class="pills" id="categoryPills"></div>
+    </section>
+
+    <!-- Dynamic Main Content -->
+    <section id="contentArea"></section>
+  </main>
+
+  <!-- Settings & Connection Modal (faithful to screenshot 3 layout, neutral stealth wording) -->
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-head">
+        <h2 id="settingsModalTitle">连接后端与设置</h2>
+        <button class="btn sm" data-close-modal="settingsModal" type="button">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div id="settingsAlert" class="alert-box hidden"></div>
+
+        <div class="field">
+          <label for="apiUrlInput">Google Apps Script 接口网址（以 /exec 结尾）</label>
+          <input id="apiUrlInput" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          <div class="field-hint">若尚未部署 Apps Script，可先留空，以后在网页里随时填入，无需重新上传 GitHub。</div>
+        </div>
+
+        <div class="field">
+          <label for="passcodeInput">访问口令</label>
+          <div class="pw-wrap">
+            <input id="passcodeInput" type="password" placeholder="请输入访问口令" autocomplete="current-password" />
+            <button type="button" class="pw-eye" data-toggle-pw="passcodeInput">显示</button>
+          </div>
+          <div class="field-hint">口令仅保存在你这台设备的浏览器本地，不会上传到 GitHub。</div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <button class="btn" id="testPingBtn" type="button">测试接口连通</button>
+          <button class="btn gold" id="loginSyncBtn" type="button">登录并同步图库</button>
+          <button class="btn danger hidden" id="logoutBtn" type="button">退出登录</button>
+        </div>
+
+        <hr class="settings-divider" />
+
+        <div class="cache-row">
+          <div>
+            <strong>本地图片缓存</strong>
+            <div class="desc" id="cacheInfoText">正在统计本地缓存…</div>
+          </div>
+          <button class="btn sm" id="clearCacheBtn" type="button">清空图片缓存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Room Editor Modal (dynamically populated when unlocked) -->
+  <div class="modal-backdrop" id="roomEditorModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="roomEditorTitle">新增厅房</h2>
+        <button class="btn sm" data-close-modal="roomEditorModal" type="button">关闭</button>
+      </div>
+      <div class="modal-body" id="roomEditorBody"></div>
+      <div class="modal-foot" id="roomEditorFoot"></div>
+    </div>
+  </div>
+
+  <!-- Drive Folder/File Picker Modal -->
+  <div class="modal-backdrop" id="drivePickerModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>从 Google Drive 选文件 / 整夹绑定</h2>
+        <button class="btn sm" data-close-modal="drivePickerModal" type="button">关闭</button>
+      </div>
+      <div class="modal-body" id="drivePickerBody"></div>
+      <div class="modal-foot" id="drivePickerFoot"></div>
+    </div>
+  </div>
+
+  <!-- PDF Preview Modal -->
+  <div class="modal-backdrop" id="pdfModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="pdfModalTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">PDF 预览</h2>
+        <button class="btn sm" data-close-modal="pdfModal" type="button">关闭</button>
+      </div>
+      <div class="modal-body" id="pdfModalBody"></div>
+      <div class="modal-foot" id="pdfModalFoot"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Zoomable Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lb-top">
+      <div class="lb-meta" id="lbMeta"></div>
+      <button class="icon-btn" id="lbCloseBtn" type="button">关闭</button>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <img id="lbImg" alt="" />
+      <button class="lb-nav prev" id="lbPrevBtn" type="button" aria-label="上一张">‹</button>
+      <button class="lb-nav next" id="lbNextBtn" type="button" aria-label="下一张">›</button>
+    </div>
+    <div class="lb-bottom">
+      <button class="icon-btn" id="lbZoomOutBtn" type="button">－</button>
+      <button class="icon-btn" id="lbZoomResetBtn" type="button">还原 100%</button>
+      <button class="icon-btn" id="lbZoomInBtn" type="button">＋</button>
+      <button class="icon-btn gold" id="lbDownloadBtn" type="button">保存此图</button>
+    </div>
+  </div>
+
+  <!-- Discreet preview toggle pill (only active when user intentionally previews colleague view) -->
+  <button class="preview-pill" id="exitPreviewPill" type="button">退出浏览预览 · 返回管理</button>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="directUploadInput" multiple accept="image/*,.pdf,application/pdf" class="hidden" />
+  <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./config.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ==================== Config & Storage Keys ====================
+    var CFG = window.GALLERY_CONFIG || {};
+    var APP_TITLE = CFG.APP_TITLE || '富贵山庄 · 厅房图库';
+    var APP_SUBTITLE = CFG.APP_SUBTITLE || '实拍直览 · 云端同步';
+    var CONFIG_API_URL = String(CFG.API_URL || '').trim();
+    var IMAGE_CONCURRENCY = Math.max(1, Math.min(6, Number(CFG.IMAGE_CONCURRENCY) || 3));
+    var PRESET_PARKS = Array.isArray(CFG.PRESET_PARKS) && CFG.PRESET_PARKS.length
+      ? CFG.PRESET_PARKS
+      : [
+          { slug: 'semenyih', label: '士毛月', keywords: ['semenyih', 'smy', '士毛月', '588', '209', 'cmg'] },
+          { slug: 'n2', label: 'N2 生命馆', keywords: ['n2', 'nckl', 'nirvana 2', '生命馆'] },
+          { slug: 'n3', label: 'N3 艺术馆', keywords: ['n3', 'nirvana 3', '艺术馆', 'nexus', 'venus', '心宸', '光曜'] },
+          { slug: 'klang', label: '巴生', keywords: ['klang', '巴生'] },
+          { slug: 'ipoh', label: '怡保', keywords: ['ipoh', '怡保'] },
+          { slug: 'melaka', label: '马六甲', keywords: ['melaka', '马六甲'] }
+        ];
+
+    var LS_API = 'nv_gallery_api_v3';
+    var LS_KEY = 'nv_gallery_pass_v3';
+    var LS_FAVS = 'nv_gallery_favs_v3';
+    var IDB_NAME = 'nirvanaGalleryCacheV3';
+    var IDB_STORE = 'blobs';
+
+    // ==================== Demo SVG Generator (only for unconfigured offline preview) ====================
+    function makeDemoSvgDataUrl(title, sub, hueA, hueB) {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">'
+        + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+        + '<stop offset="0%" stop-color="' + hueA + '"/><stop offset="100%" stop-color="' + hueB + '"/></linearGradient></defs>'
+        + '<rect width="960" height="600" fill="url(#g)"/>'
+        + '<rect x="52" y="48" width="856" height="504" rx="22" fill="none" stroke="rgba(235,207,154,0.42)" stroke-width="2"/>'
+        + '<path d="M360 330 L480 215 L600 330" fill="none" stroke="rgba(235,207,154,0.55)" stroke-width="5" stroke-linejoin="round"/>'
+        + '<rect x="415" y="330" width="130" height="72" rx="6" fill="none" stroke="rgba(235,207,154,0.55)" stroke-width="4"/>'
+        + '<text x="480" y="468" text-anchor="middle" fill="#F8F1E1" font-family="sans-serif" font-size="38" font-weight="700">' + escXml(title) + '</text>'
+        + '<text x="480" y="512" text-anchor="middle" fill="#E3C996" font-family="sans-serif" font-size="22">' + escXml(sub) + '</text>'
+        + '</svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function escXml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function buildDemoRooms() {
+      return [
+        {
+          id: 'demo_smy_a',
+          name: '士毛月 · 静雅追思厅 A',
+          zone: '士毛月 Semenyih',
+          category: '追思厅',
+          location: '富贵山庄士毛月园区 · 主馆',
+          capacity: '约 60–80 人',
+          highlights: '独立休息室 · 柔和暖光设计 · 配套音响与电子礼堂屏',
+          desc: '演示示例厅房：接入 Google Apps Script 后将自动替换为你的真实云端照片与资料。',
+          script: '您好，为您推荐士毛月富贵山庄「静雅追思厅 A」，可容纳约 60–80 位亲友，设有独立休息室与音响设施，整体庄重宁静。需要我为您安排参观时间吗？',
+          coverFileId: 'demo_img_1',
+          photoCount: 3, pdfCount: 1, driveFolderId: '', lastSyncedAt: '',
+          demoImages: [
+            { i: 'demo_img_1', n: '主礼堂全景（示例）', url: makeDemoSvgDataUrl('静雅追思厅 A', '士毛月园区 · 主礼堂实景（演示）', '#3C3227', '#6E5634') },
+            { i: 'demo_img_2', n: '休息室空间（示例）', url: makeDemoSvgDataUrl('独立家属休息室', '安静私密 · 舒适座椅（演示）', '#2F3631', '#5E6E58') },
+            { i: 'demo_img_3', n: '接待走廊（示例）', url: makeDemoSvgDataUrl('柔光接待长廊', '庄重雅致动线（演示）', '#46382E', '#8A6C41') }
+          ],
+          demoPdfs: [{ i: 'demo_pdf_1', n: '厅房配置参考（演示）.pdf', s: 0, demo: true }]
+        },
+        {
+          id: 'demo_smy_b',
+          name: '士毛月 · 典雅礼堂厅 B',
+          zone: '士毛月 Semenyih',
+          category: '礼堂',
+          location: '富贵山庄士毛月园区 · 新区',
+          capacity: '约 120–150 人',
+          highlights: '挑高空间 · 宽敞泊车便利 · 适合较大家族仪式',
+          desc: '演示示例厅房：支持左右滑动看多图、点击放大双指缩放与一键复制 WhatsApp 话术。',
+          script: '您好，士毛月「典雅礼堂厅 B」空间宽敞挑高，可容纳约 120–150 人，适合大型家族追思仪式，停车方便。欢迎随时联系了解配套详情。',
+          coverFileId: 'demo_img_4',
+          photoCount: 2, pdfCount: 0, driveFolderId: '', lastSyncedAt: '',
+          demoImages: [
+            { i: 'demo_img_4', n: '礼堂正面视角（示例）', url: makeDemoSvgDataUrl('典雅礼堂厅 B', '挑高宽敞空间（演示）', '#2A2520', '#5E4B2F') },
+            { i: 'demo_img_5', n: '礼堂侧边视角（示例）', url: makeDemoSvgDataUrl('动线与座位区', '容纳 120–150 人（演示）', '#3D3129', '#7B5E38') }
+          ],
+          demoPdfs: []
+        },
+        {
+          id: 'demo_n3',
+          name: 'N3 · 心宸 & 光曜参考位',
+          zone: 'N3 艺术馆',
+          category: '骨灰殿',
+          location: '富贵生命艺术馆 Level 7',
+          capacity: '单位 / 双位可选',
+          highlights: '现代艺术空间 · 恒温环境 · 莲花浮雕与光影设计',
+          desc: '演示示例：点击上方「士毛月」或「N3 艺术馆」可体验多园区 #hash 直达筛选。',
+          script: '您好，N3 富贵生命艺术馆 7 楼心宸/光曜骨灰殿设计典雅安静，设有单位与双位供选择，环境整洁舒适。如需现场参观欢迎联系我。',
+          coverFileId: 'demo_img_6',
+          photoCount: 2, pdfCount: 0, driveFolderId: '', lastSyncedAt: '',
+          demoImages: [
+            { i: 'demo_img_6', n: '殿堂实景（示例）', url: makeDemoSvgDataUrl('N3 心宸 / 光曜', '富贵生命艺术馆（演示）', '#4D4031', '#9F7F48') },
+            { i: 'demo_img_7', n: '细节参考（示例）', url: makeDemoSvgDataUrl('空间细节展示', '单位 / 双位选择（演示）', '#2C2A27', '#6C5A3E') }
+          ],
+          demoPdfs: []
+        }
+      ];
+    }
+
+    // ==================== App State ====================
+    var state = {
+      apiUrl: '',
+      passcode: '',
+      role: 'demo',             // 'demo' | 'viewer' | 'admin'
+      backendVersion: '',
+      connected: false,
+      previewAsViewer: false,
+      tab: 'overview',          // 'overview' | 'feed' | 'manage'
+      activePark: 'all',        // 'all' | 'fav' | slug
+      activeCategory: '全部',
+      search: '',
+      manageSearch: '',
+      detailRoomId: null,
+      rooms: [],
+      mediaCache: new Map(),    // roomId -> { images, pdfs, truncated, syncWarning, loading }
+      favs: new Set(),
+      memUrls: new Map(),       // fileId -> objectUrl
+      inflightBlobs: new Map(), // fileId -> Promise<blob>
+      fetchQueue: [],
+      activeFetches: 0,
+      prefetchInflight: new Set(),
+      // Editor & picker state
+      editingRoom: null,
+      editorSelectedItems: [],
+      editorPreview: null,
+      picker: { folderId: '', history: [], folders: [], files: [], selected: new Map(), mode: 'bind' },
+      uploadTargetRoomId: null,
+      // Lightbox state
+      lbList: [],
+      lbIndex: 0,
+      lbScale: 1,
+      lbTx: 0,
+      lbTy: 0
+    };
+
+    // ==================== Helpers ====================
+    function $(id) { return document.getElementById(id); }
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtSize(bytes) {
+      var n = Number(bytes) || 0;
+      if (!n) return '';
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '未同步';
+      try {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        var pad = function (x) { return x < 10 ? '0' + x : '' + x; };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      } catch (e) { return ''; }
+    }
+
+    function safeLSGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+    function safeLSSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function safeLSDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+    function isAdminActive() {
+      return state.connected && state.role === 'admin' && !state.previewAsViewer;
+    }
+
+    function showToast(msg, ms) {
+      var el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(function () { el.classList.remove('show'); }, ms || 2400);
+    }
+
+    function copyText(text, successMsg) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast(successMsg || '已复制');
+        }).catch(function () { fallbackCopy(text, successMsg); });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg || '已复制'); }
+      catch (e) { showToast('复制失败，请长按手动复制'); }
+      document.body.removeChild(ta);
+    }
+
+    function openModal(id) {
+      var el = $(id);
+      if (!el) return;
+      el.classList.add('open');
+      el.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal(id) {
+      var el = $(id);
+      if (!el) return;
+      el.classList.remove('open');
+      el.setAttribute('aria-hidden', 'true');
+    }
+
+    function slugify(s) {
+      var raw = String(s || '').trim().toLowerCase();
+      if (!raw) return 'other';
+      for (var i = 0; i < PRESET_PARKS.length; i++) {
+        var p = PRESET_PARKS[i];
+        for (var j = 0; j < p.keywords.length; j++) {
+          if (raw.indexOf(p.keywords[j].toLowerCase()) !== -1) return p.slug;
+        }
+      }
+      return raw.replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-').replace(/^-+|-+$/g, '') || 'other';
+    }
+
+    // Parse extended fields cleanly whether backend is v4.0 (desc/note) or v5.0 (full fields)
+    function normalizeRoom(r) {
+      var rawDesc = String(r.desc || '');
+      var location = String(r.location || '').trim();
+      var capacity = String(r.capacity || '').trim();
+      var highlights = String(r.highlights || '').trim();
+      var category = String(r.category || '').trim();
+      var zone = String(r.zone || '').trim();
+      var script = String(r.script != null ? r.script : (r.note || '')).trim();
+      var desc = rawDesc;
+
+      // Parse structured fallback lines saved onto v4.0 backend
+      if (!location && !capacity && !highlights && rawDesc) {
+        var lines = rawDesc.split('\n');
+        var rest = [];
+        for (var i = 0; i < lines.length; i++) {
+          var ln = lines[i].trim();
+          if (ln.indexOf('分类：') === 0 && !category) category = ln.slice(3).trim();
+          else if (ln.indexOf('位置：') === 0 && !location) location = ln.slice(3).trim();
+          else if (ln.indexOf('规格：') === 0 && !capacity) capacity = ln.slice(3).trim();
+          else if (ln.indexOf('亮点：') === 0 && !highlights) highlights = ln.slice(3).trim();
+          else if (ln) rest.push(ln);
+        }
+        desc = rest.join('\n');
+      }
+
+      if (!zone && location) {
+        for (var p = 0; p < PRESET_PARKS.length; p++) {
+          var pk = PRESET_PARKS[p];
+          var hay = (r.name + ' ' + location + ' ' + category).toLowerCase();
+          if (pk.keywords.some(function (kw) { return hay.indexOf(kw.toLowerCase()) !== -1; })) {
+            zone = pk.label;
+            break;
+          }
+        }
+      }
+
+      return {
+        id: String(r.id || ''),
+        name: String(r.name || '未命名厅房'),
+        zone: zone,
+        category: category || '未分类',
+        location: location,
+        capacity: capacity,
+        highlights: highlights,
+        desc: desc,
+        note: script,
+        script: script,
+        coverFileId: String(r.coverFileId || ''),
+        photoCount: Number(r.photoCount) || (r.demoImages ? r.demoImages.length : 0),
+        pdfCount: Number(r.pdfCount) || (r.demoPdfs ? r.demoPdfs.length : 0),
+        manualCount: Number(r.manualCount) || 0,
+        driveFolderId: String(r.driveFolderId || ''),
+        includeSubfolders: r.includeSubfolders !== false,
+        lastSyncedAt: String(r.lastSyncedAt || ''),
+        demoImages: r.demoImages || null,
+        demoPdfs: r.demoPdfs || null
+      };
+    }
+
+    function roomMatchesPark(room, parkSlug) {
+      if (parkSlug === 'all') return true;
+      if (parkSlug === 'fav') return state.favs.has(room.id);
+      var hay = (room.zone + ' ' + room.location + ' ' + room.name + ' ' + room.category).toLowerCase();
+      for (var i = 0; i < PRESET_PARKS.length; i++) {
+        if (PRESET_PARKS[i].slug === parkSlug) {
+          var p = PRESET_PARKS[i];
+          return p.keywords.some(function (kw) { return hay.indexOf(kw.toLowerCase()) !== -1; });
+        }
+      }
+      return slugify(room.zone) === parkSlug;
+    }
+
+    function getAvailableParks() {
+      var list = [{ slug: 'all', label: '全部园区' }, { slug: 'fav', label: '收藏' }];
+      var seen = { all: true, fav: true };
+      PRESET_PARKS.forEach(function (p) {
+        if (!seen[p.slug]) {
+          // Always show semenyih + any park that has matching rooms (or all presets in demo)
+          var hasMatch = state.rooms.some(function (r) { return roomMatchesPark(r, p.slug); });
+          if (p.slug === 'semenyih' || hasMatch || state.role === 'demo') {
+            seen[p.slug] = true;
+            list.push({ slug: p.slug, label: p.label });
+          }
+        }
+      });
+      state.rooms.forEach(function (r) {
+        if (!r.zone) return;
+        var sl = slugify(r.zone);
+        if (!seen[sl]) {
+          seen[sl] = true;
+          list.push({ slug: sl, label: r.zone });
+        }
+      });
+      return list;
+    }
+
+    function getFilteredRooms() {
+      var q = state.search.trim().toLowerCase();
+      return state.rooms.filter(function (r) {
+        if (!roomMatchesPark(r, state.activePark)) return false;
+        if (state.activeCategory !== '全部' && r.category !== state.activeCategory) return false;
+        if (q) {
+          var hay = (r.name + ' ' + r.zone + ' ' + r.category + ' ' + r.location + ' ' + r.capacity + ' ' + r.highlights + ' ' + r.desc + ' ' + r.script).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function getRoomById(id) {
+      for (var i = 0; i < state.rooms.length; i++) {
+        if (state.rooms[i].id === id) return state.rooms[i];
+      }
+      return null;
+    }
+
+    function isValidApiUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(\?.*)?$/i.test(String(url || '').trim());
+    }
+
+    // ==================== IndexedDB Blob Cache ====================
+    function openCacheDB() {
+      return new Promise(function (resolve) {
+        if (!window.indexedDB) { resolve(null); return; }
+        try {
+          var req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = function (e) { resolve(e.target.result); };
+          req.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function idbGet(key) {
+      return openCacheDB().then(function (db) {
+        if (!db) return null;
+        return new Promise(function (resolve) {
+          try {
+            var tx = db.transaction(IDB_STORE, 'readonly');
+            var req = tx.objectStore(IDB_STORE).get(key);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+      });
+    }
+
+    function idbPut(key, val) {
+      return openCacheDB().then(function (db) {
+        if (!db) return;
+        return new Promise(function (resolve) {
+          try {
+            var tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(val, key);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { resolve(); };
+          } catch (e) { resolve(); }
+        });
+      });
+    }
+
+    function idbCount() {
+      return openCacheDB().then(function (db) {
+        if (!db) return 0;
+        return new Promise(function (resolve) {
+          try {
+            var tx = db.transaction(IDB_STORE, 'readonly');
+            var req = tx.objectStore(IDB_STORE).count();
+            req.onsuccess = function () { resolve(Number(req.result) || 0); };
+            req.onerror = function () { resolve(0); };
+          } catch (e) { resolve(0); }
+        });
+      });
+    }
+
+    function idbClear() {
+      return openCacheDB().then(function (db) {
+        if (!db) return;
+        return new Promise(function (resolve) {
+          try {
+            var tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { resolve(); };
+          } catch (e) { resolve(); }
+        });
+      });
+    }
+
+    function refreshCacheInfo() {
+      idbCount().then(function (n) {
+        var el = $('cacheInfoText');
+        if (el) el.textContent = '本地已缓存 ' + n + ' 个照片/PDF，二次打开无需重新拉取。';
+      });
+    }
+
+    function base64ToBlob(b64, mimeType) {
+      var clean = String(b64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+      var binary = atob(clean);
+      var len = binary.length;
+      var bytes = new Uint8Array(len);
+      for (var i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return new Blob([bytes], { type: mimeType || 'application/octet-stream' });
+    }
+
+    // ==================== API Layer (Compatible with Code_v4.js & Code.gs v5.0) ====================
+    function apiPost(payload, opts) {
+      opts = opts || {};
+      var url = String(opts.apiUrl || state.apiUrl || CONFIG_API_URL).trim();
+      if (!url) return Promise.reject(new Error('请先填写 Google Apps Script /exec 接口网址'));
+
+      var body = Object.assign({}, payload);
+      if (body.passcode === undefined && !opts.noAuth) {
+        body.passcode = opts.passcode !== undefined ? opts.passcode : state.passcode;
+      }
+
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify(body)
+      }).then(function (res) {
+        return res.text();
+      }).then(function (txt) {
+        var data;
+        try { data = JSON.parse(txt); }
+        catch (e) {
+          throw new Error('接口返回的不是有效 JSON，请确认网址以 /exec 结尾且部署为「所有人可访问」。');
+        }
+        if (!data || !data.ok) {
+          var errMsg = (data && data.error) ? data.error : '请求失败';
+          var err = new Error(errMsg);
+          err.code = data && data.code ? data.code : '';
+          if (err.code === 'AUTH_FAILED' && !opts.skipAutoLogout) {
+            handleAuthExpired();
+          }
+          throw err;
+        }
+        return data;
+      });
+    }
+
+    function handleAuthExpired() {
+      state.passcode = '';
+      state.role = CONFIG_API_URL ? 'viewer' : 'demo';
+      state.connected = false;
+      state.previewAsViewer = false;
+      safeLSDel(LS_KEY);
+      if (state.tab === 'manage') state.tab = 'overview';
+      renderChrome();
+      if (CONFIG_API_URL) {
+        showGate('访问口令不正确，请重新输入。');
+      } else {
+        setSettingsAlert('err', '访问口令不正确，请重新输入。');
+        openModal('settingsModal');
+      }
+    }
+
+    // ==================== Lazy Image Loader with Concurrency Queue ====================
+    function getCachedOrFetchBlobUrl(fileId) {
+      if (!fileId) return Promise.resolve('');
+      // Handle demo inline SVGs
+      if (fileId.indexOf('demo_img_') === 0) {
+        for (var i = 0; i < state.rooms.length; i++) {
+          var imgs = state.rooms[i].demoImages || [];
+          for (var j = 0; j < imgs.length; j++) {
+            if (imgs[j].i === fileId) return Promise.resolve(imgs[j].url);
+          }
+        }
+        return Promise.resolve('');
+      }
+      if (state.memUrls.has(fileId)) return Promise.resolve(state.memUrls.get(fileId));
+      if (state.inflightBlobs.has(fileId)) {
+        return state.inflightBlobs.get(fileId).then(function (blob) {
+          return state.memUrls.get(fileId) || URL.createObjectURL(blob);
+        });
+      }
+
+      var p = idbGet(fileId).then(function (cached) {
+        if (cached && cached.blob) return cached.blob;
+        return new Promise(function (resolve, reject) {
+          state.fetchQueue.push({ fileId: fileId, resolve: resolve, reject: reject });
+          pumpFetchQueue();
+        });
+      }).then(function (blob) {
+        var u = URL.createObjectURL(blob);
+        state.memUrls.set(fileId, u);
+        state.inflightBlobs.delete(fileId);
+        return u;
+      }).catch(function (err) {
+        state.inflightBlobs.delete(fileId);
+        throw err;
+      });
+
+      state.inflightBlobs.set(fileId, p);
+      return p;
+    }
+
+    function pumpFetchQueue() {
+      while (state.activeFetches < IMAGE_CONCURRENCY && state.fetchQueue.length > 0) {
+        var job = state.fetchQueue.shift();
+        state.activeFetches++;
+        (function (j) {
+          apiPost({ action: 'getFileBase64', fileId: j.fileId }).then(function (res) {
+            var blob = base64ToBlob(res.base64, res.mimeType || 'image/jpeg');
+            idbPut(j.fileId, { blob: blob, name: res.name || '', mimeType: res.mimeType || '', at: Date.now() });
+            j.resolve(blob);
+          }).catch(function (err) {
+            j.reject(err);
+          }).finally(function () {
+            state.activeFetches--;
+            pumpFetchQueue();
+          });
+        })(job);
+      }
+    }
+
+    var imgObserver = ('IntersectionObserver' in window)
+      ? new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var slot = entry.target;
+              imgObserver.unobserve(slot);
+              loadImageSlot(slot);
+            }
+          });
+        }, { rootMargin: '260px 0px' })
+      : null;
+
+    function loadImageSlot(slot) {
+      var fileId = slot.getAttribute('data-file-id');
+      var alt = slot.getAttribute('data-alt') || '';
+      var roomId = slot.getAttribute('data-room-id') || '';
+      var imgIdx = Number(slot.getAttribute('data-idx') || '0');
+      if (!fileId || slot.getAttribute('data-loaded') === '1') return;
+      slot.setAttribute('data-loaded', '1');
+
+      getCachedOrFetchBlobUrl(fileId).then(function (url) {
+        if (!url) { throw new Error('无图片数据'); }
+        var img = document.createElement('img');
+        img.src = url;
+        img.alt = alt;
+        img.loading = 'lazy';
+        img.setAttribute('data-act', 'lightbox');
+        img.setAttribute('data-room-id', roomId);
+        img.setAttribute('data-idx', String(imgIdx));
+        // Clear skeleton, preserve overlays (badges/buttons)
+        var skel = slot.querySelector('.img-skeleton');
+        if (skel) skel.remove();
+        slot.insertBefore(img, slot.firstChild);
+      }).catch(function (err) {
+        slot.setAttribute('data-loaded', '0');
+        var skel = slot.querySelector('.img-skeleton');
+        if (skel) {
+          skel.classList.add('error');
+          skel.innerHTML = '<span>加载失败：' + esc((err && err.message) || '网络异常') + '</span>'
+            + '<button type="button" class="btn sm" data-act="retry-img" data-file-id="' + esc(fileId) + '">点击重试</button>';
+        }
+      });
+    }
+
+    function observeAllSlots(root) {
+      var slots = (root || document).querySelectorAll('[data-file-id]:not([data-loaded="1"])');
+      slots.forEach(function (slot) {
+        if (slot.getAttribute('data-eager') === '1' || !imgObserver) {
+          loadImageSlot(slot);
+        } else {
+          imgObserver.observe(slot);
+        }
+      });
+    }
+
+    // ==================== Room Media Loader ====================
+    function ensureRoomMedia(roomId, forceRefresh) {
+      var room = getRoomById(roomId);
+      if (!room) return Promise.resolve({ images: [], pdfs: [] });
+      if (room.demoImages) {
+        var demoData = { images: room.demoImages, pdfs: room.demoPdfs || [], truncated: false, syncWarning: '' };
+        state.mediaCache.set(roomId, demoData);
+        return Promise.resolve(demoData);
+      }
+      if (!forceRefresh && state.mediaCache.has(roomId) && !state.mediaCache.get(roomId).loading) {
+        return Promise.resolve(state.mediaCache.get(roomId));
+      }
+      if (state.prefetchInflight.has(roomId) && !forceRefresh) {
+        return Promise.resolve(state.mediaCache.get(roomId) || { images: [], pdfs: [], loading: true });
+      }
+      state.prefetchInflight.add(roomId);
+      return apiPost({ action: 'getRoomMedia', roomId: roomId, forceRefresh: Boolean(forceRefresh) }).then(function (res) {
+        var info = {
+          images: Array.isArray(res.images) ? res.images : [],
+          pdfs: Array.isArray(res.pdfs) ? res.pdfs : [],
+          truncated: Boolean(res.truncated),
+          syncWarning: String(res.syncWarning || ''),
+          loading: false
+        };
+        state.mediaCache.set(roomId, info);
+        if (res.room) {
+          var norm = normalizeRoom(res.room);
+          var idx = state.rooms.findIndex(function (x) { return x.id === roomId; });
+          if (idx !== -1) state.rooms[idx] = norm;
+        }
+        return info;
+      }).finally(function () {
+        state.prefetchInflight.delete(roomId);
+      });
+    }
+
+    function prefetchMediaForRooms(rooms) {
+      if (!state.connected) return;
+      var targets = rooms.filter(function (r) {
+        return !state.mediaCache.has(r.id) && !state.prefetchInflight.has(r.id) && (r.photoCount > 0 || r.driveFolderId);
+      }).slice(0, 6);
+      if (!targets.length) return;
+      var idx = 0;
+      function next() {
+        if (idx >= targets.length) return;
+        var r = targets[idx++];
+        ensureRoomMedia(r.id, false).then(function () {
+          // Silently upgrade visible overview card strip without jarring full re-render
+          if (!state.detailRoomId && state.tab === 'overview') {
+            upgradeOverviewCardStrip(r.id);
+          } else if (!state.detailRoomId && state.tab === 'feed') {
+            renderContent();
+          }
+        }).catch(function () {}).finally(function () {
+          setTimeout(next, 120);
+        });
+      }
+      next();
+    }
+
+    function upgradeOverviewCardStrip(roomId) {
+      var card = document.querySelector('.room-card[data-room-id="' + roomId.replace(/"/g, '') + '"]');
+      if (!card) return;
+      var media = state.mediaCache.get(roomId);
+      if (!media || !media.images.length) return;
+      var room = getRoomById(roomId);
+      if (!room) return;
+      var gal = card.querySelector('.card-gallery');
+      if (!gal) return;
+      gal.innerHTML = buildCardGalleryHtml(room, media.images, true);
+      observeAllSlots(gal);
+    }
+
+    // ==================== URL Hash Routing (#semenyih etc.) ====================
+    function applyHashFromUrl() {
+      var h = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
+      if (!h) return;
+      if (h.indexOf('room=') === 0) {
+        state.detailRoomId = decodeURIComponent(h.slice(5));
+        return;
+      }
+      if (h === 'all' || h === 'fav') {
+        state.activePark = h;
+        return;
+      }
+      state.activePark = h;
+    }
+
+    function syncHash(slug) {
+      try {
+        var target = (slug && slug !== 'all') ? ('#' + slug) : '#all';
+        if (window.location.hash !== target) {
+          history.replaceState(null, '', target);
+        }
+      } catch (e) {}
+    }
+
+    // ==================== Rendering Chrome & Views ====================
+    function setSettingsAlert(type, msg) {
+      var el = $('settingsAlert');
+      if (!msg) { el.className = 'alert-box hidden'; el.textContent = ''; return; }
+      el.className = 'alert-box ' + (type || 'info');
+      el.textContent = msg;
+    }
+
+    function showGate(errMsg) {
+      $('mainApp').classList.add('hidden');
+      $('demoBanner').classList.add('hidden');
+      $('gateView').classList.remove('hidden');
+      var al = $('gateAlert');
+      if (errMsg) {
+        al.textContent = errMsg;
+        al.classList.remove('hidden');
+      } else {
+        al.classList.add('hidden');
+      }
+    }
+
+    function renderChrome() {
+      $('appTitle').textContent = APP_TITLE;
+      $('appSubtitle').textContent = APP_SUBTITLE;
+      $('gateTitle').textContent = APP_TITLE;
+
+      var badge = $('statusBadge');
+      if (state.connected) {
+        if (isAdminActive()) {
+          badge.textContent = '管理模式';
+          badge.className = 'status-badge ok';
+        } else {
+          // Neutral wording for normal sessions — never hints at hidden management role
+          badge.textContent = '已连接';
+          badge.className = 'status-badge ok';
+        }
+      } else {
+        badge.textContent = '预览模式';
+        badge.className = 'status-badge';
+      }
+
+      // Demo banner
+      if (!state.connected && !CONFIG_API_URL) {
+        $('demoBanner').classList.remove('hidden');
+      } else {
+        $('demoBanner').classList.add('hidden');
+      }
+
+      // Logout button in settings modal
+      $('logoutBtn').classList.toggle('hidden', !state.connected);
+
+      // Floating exit-preview pill
+      $('exitPreviewPill').classList.toggle('show', state.connected && state.role === 'admin' && state.previewAsViewer);
+
+      // Render mode tabs (3rd tab exists in DOM ONLY when verified management session is active)
+      var tabsEl = $('modeTabs');
+      var tabsHtml = '<button class="mode-tab' + (state.tab === 'overview' ? ' active' : '') + '" data-tab="overview" type="button">厅房总览</button>'
+        + '<button class="mode-tab' + (state.tab === 'feed' ? ' active' : '') + '" data-tab="feed" type="button">大图直览</button>';
+      if (isAdminActive()) {
+        tabsEl.className = 'mode-tabs three';
+        tabsHtml += '<button class="mode-tab' + (state.tab === 'manage' ? ' active' : '') + '" data-tab="manage" type="button">内容管理</button>';
+      } else {
+        tabsEl.className = 'mode-tabs';
+        if (state.tab === 'manage') state.tab = 'overview';
+      }
+      tabsEl.innerHTML = tabsHtml;
+    }
+
+    function renderParksAndCategories() {
+      var hideBrowse = Boolean(state.detailRoomId || state.tab === 'manage');
+      $('parkBar').classList.toggle('hidden', hideBrowse);
+      $('browseToolbar').classList.toggle('hidden', hideBrowse);
+      if (hideBrowse) return;
+
+      var parks = getAvailableParks();
+      if (!parks.some(function (p) { return p.slug === state.activePark; })) {
+        // Keep unknown hash filter gently reset only if no matching rooms
+        if (state.activePark !== 'all') {
+          var hasAny = state.rooms.some(function (r) { return roomMatchesPark(r, state.activePark); });
+          if (!hasAny) state.activePark = 'all';
+        }
+      }
+      var curParkObj = parks.find(function (p) { return p.slug === state.activePark; }) || parks[0];
+      $('activeParkLabel').textContent = curParkObj.label;
+
+      var filtered = getFilteredRooms();
+      $('activeParkCount').textContent = '（' + filtered.length + ' 个厅房）';
+
+      $('parkPills').innerHTML = parks.map(function (p) {
+        return '<button type="button" class="pill park' + (state.activePark === p.slug ? ' active' : '') + '" data-act="pick-park" data-slug="' + esc(p.slug) + '">'
+          + (p.slug === 'fav' ? '★ ' : '') + esc(p.label) + '</button>';
+      }).join('');
+
+      var cats = ['全部'];
+      state.rooms.forEach(function (r) {
+        if (roomMatchesPark(r, state.activePark) && r.category && cats.indexOf(r.category) === -1) {
+          cats.push(r.category);
+        }
+      });
+      if (cats.indexOf(state.activeCategory) === -1) state.activeCategory = '全部';
+      $('categoryPills').innerHTML = cats.map(function (c) {
+        return '<button type="button" class="pill' + (state.activeCategory === c ? ' active' : '') + '" data-act="pick-cat" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+      }).join('');
+    }
+
+    function buildCardGalleryHtml(room, images, hasFullList) {
+      var list = images && images.length ? images : (room.coverFileId ? [{ i: room.coverFileId, n: room.name }] : []);
+      var isFav = state.favs.has(room.id);
+      var badge = '<span class="strip-badge">' + esc(room.category || '厅房') + '</span>';
+      var favBtn = '<button type="button" class="fav-btn' + (isFav ? ' on' : '') + '" data-act="toggle-fav" data-room-id="' + esc(room.id) + '" aria-label="收藏">' + (isFav ? '★' : '☆') + '</button>';
+      var countText = (room.photoCount || list.length) + ' 图' + (room.pdfCount ? ' · ' + room.pdfCount + ' PDF' : '');
+      var countBadge = '<span class="count-badge">' + esc(countText) + '</span>';
+      var swipeHint = (list.length > 1) ? '<span class="swipe-hint">左右滑动 ' + list.length + ' 张</span>' : '';
+
+      if (!list.length) {
+        return '<div class="card-strip"><div class="card-slide"><div style="color:#8C8070;font-size:13px;">暂无照片</div></div></div>' + badge + favBtn + countBadge;
+      }
+
+      var slides = list.map(function (img, idx) {
+        return '<div class="card-slide" data-file-id="' + esc(img.i) + '" data-room-id="' + esc(room.id) + '" data-idx="' + idx + '" data-alt="' + esc(img.n || room.name) + '"' + (idx === 0 ? ' data-eager="1"' : '') + '>'
+          + '<div class="img-skeleton"><span>加载照片中…</span></div></div>';
+      }).join('');
+
+      var thumbs = '';
+      if (hasFullList && list.length > 1) {
+        thumbs = '<div class="thumb-row">' + list.slice(0, 12).map(function (img, idx) {
+          return '<div class="mini-thumb' + (idx === 0 ? ' active' : '') + '" data-act="jump-slide" data-room-id="' + esc(room.id) + '" data-idx="' + idx + '" data-file-id="' + esc(img.i) + '" data-alt="' + esc(img.n || '') + '">'
+            + '<div class="img-skeleton" style="min-height:100%;font-size:9px;"></div></div>';
+        }).join('') + '</div>';
+      }
+
+      return '<div class="card-strip" data-strip-room="' + esc(room.id) + '">' + slides + '</div>'
+        + badge + favBtn + countBadge + swipeHint + thumbs;
+    }
+
+    function renderOverview(rooms) {
+      if (!rooms.length) {
+        return '<div class="empty-state"><h3>暂无匹配的厅房</h3><p>可以切换上方园区、清空搜索关键词，或稍后刷新重试。</p>'
+          + (isAdminActive() ? '<button class="btn gold" data-act="open-new-room" type="button">+ 新增厅房</button>' : '')
+          + '</div>';
+      }
+
+      var html = '<div class="rooms-grid">' + rooms.map(function (r) {
+        var media = state.mediaCache.get(r.id);
+        var hasFull = Boolean(media && media.images && media.images.length);
+        var galHtml = buildCardGalleryHtml(r, hasFull ? media.images : null, hasFull);
+        var metaParts = [];
+        if (r.location) metaParts.push('📍 ' + esc(r.location));
+        if (r.capacity) metaParts.push('👥 ' + esc(r.capacity));
+        if (r.driveFolderId && isAdminActive()) metaParts.push('☁ 已绑云端夹');
+
+        return '<article class="room-card" data-room-id="' + esc(r.id) + '">'
+          + '<div class="card-gallery">' + galHtml + '</div>'
+          + '<div class="card-body">'
+          + '<div class="card-title-row"><h3 class="card-title">' + esc(r.name) + '</h3>'
+          + (r.zone ? '<span class="card-zone-tag">' + esc(r.zone) + '</span>' : '') + '</div>'
+          + (metaParts.length ? '<div class="card-meta"><span>' + metaParts.join('</span><span>') + '</span></div>' : '')
+          + (r.highlights ? '<div class="card-highlights">' + esc(r.highlights) + '</div>' : (r.desc ? '<div class="card-highlights">' + esc(r.desc) + '</div>' : ''))
+          + '<div class="card-actions">'
+          + '<button type="button" class="btn primary flex" data-act="open-detail" data-room-id="' + esc(r.id) + '">直览全部照片</button>'
+          + (r.script ? '<button type="button" class="btn soft" data-act="copy-script" data-room-id="' + esc(r.id) + '">复制话术</button>' : '')
+          + (isAdminActive() ? '<button type="button" class="btn sm" data-act="edit-room" data-room-id="' + esc(r.id) + '">编辑</button>' : '')
+          + '</div></div></article>';
+      }).join('') + '</div>';
+      return html;
+    }
+
+    function renderFeed(rooms) {
+      if (!rooms.length) {
+        return '<div class="empty-state"><h3>暂无可展示的照片</h3><p>换个园区或关键词试试。</p></div>';
+      }
+      var sections = rooms.map(function (r) {
+        var media = state.mediaCache.get(r.id);
+        var inner = '';
+        if (!media && r.photoCount > 0) {
+          inner = '<div class="empty-state" style="padding:22px;"><p style="margin:0;">正在载入「' + esc(r.name) + '」实拍照片…</p></div>';
+        } else {
+          var imgs = (media && media.images) ? media.images : [];
+          if (!imgs.length) {
+            inner = '<div class="empty-state" style="padding:18px;"><p style="margin:0;">暂无照片</p></div>';
+          } else {
+            inner = '<div class="feed-stack grid2">' + imgs.map(function (img, idx) {
+              return '<div class="feed-item"><div class="feed-img-box" data-file-id="' + esc(img.i) + '" data-room-id="' + esc(r.id) + '" data-idx="' + idx + '" data-alt="' + esc(img.n || r.name) + '">'
+                + '<div class="img-skeleton"><span>加载中…</span></div></div>'
+                + '<div class="feed-caption"><strong>' + esc(img.n || ('照片 ' + (idx + 1))) + '</strong>'
+                + '<span>' + esc((idx + 1) + '/' + imgs.length) + (img.s ? ' · ' + esc(fmtSize(img.s)) : '') + '</span></div></div>';
+            }).join('') + '</div>';
+          }
+        }
+        return '<div class="feed-section">'
+          + '<div class="feed-header"><div><h3>' + esc(r.name) + '</h3>'
+          + '<div class="sub">' + esc([r.zone, r.category, r.location].filter(Boolean).join(' · ')) + '</div></div>'
+          + '<button type="button" class="btn sm soft" data-act="open-detail" data-room-id="' + esc(r.id) + '">详情 / PDF</button></div>'
+          + inner + '</div>';
+      }).join('');
+      return sections;
+    }
+
+    function renderDetail(roomId) {
+      var r = getRoomById(roomId);
+      if (!r) {
+        state.detailRoomId = null;
+        return renderOverview(getFilteredRooms());
+      }
+      var media = state.mediaCache.get(r.id);
+      var imgs = media ? media.images : [];
+      var pdfs = media ? media.pdfs : [];
+      var isFav = state.favs.has(r.id);
+
+      var top = '<div class="detail-back">'
+        + '<button type="button" class="btn sm" data-act="back-list">← 返回列表</button>'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+        + '<button type="button" class="btn sm" data-act="toggle-fav" data-room-id="' + esc(r.id) + '">' + (isFav ? '★ 已收藏' : '☆ 收藏') + '</button>'
+        + '<button type="button" class="btn sm" data-act="copy-room-link" data-room-id="' + esc(r.id) + '">分享链接</button>'
+        + (isAdminActive()
+            ? '<button type="button" class="btn sm soft" data-act="edit-room" data-room-id="' + esc(r.id) + '">编辑资料</button>'
+              + '<button type="button" class="btn sm gold" data-act="trigger-upload" data-room-id="' + esc(r.id) + '">上传文件</button>'
+              + (r.driveFolderId ? '<button type="button" class="btn sm" data-act="sync-one-room" data-room-id="' + esc(r.id) + '">同步云端</button>' : '')
+            : '')
+        + '</div></div>';
+
+      var hero = '<div class="detail-hero">'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;">'
+        + (r.zone ? '<span class="card-zone-tag">' + esc(r.zone) + '</span>' : '')
+        + '<span class="card-zone-tag" style="background:var(--bg-soft);color:var(--ink-muted);border-color:var(--border);">' + esc(r.category) + '</span>'
+        + '</div>'
+        + '<h2>' + esc(r.name) + '</h2>'
+        + '<div class="card-meta" style="margin-bottom:6px;">'
+        + (r.location ? '<span>📍 ' + esc(r.location) + '</span>' : '')
+        + (r.capacity ? '<span>👥 ' + esc(r.capacity) + '</span>' : '')
+        + '<span>🖼️ ' + esc((media ? imgs.length : r.photoCount) + ' 张照片') + '</span>'
+        + ((media ? pdfs.length : r.pdfCount) ? '<span>📄 ' + esc((media ? pdfs.length : r.pdfCount) + ' 份 PDF') + '</span>' : '')
+        + '</div>'
+        + (r.highlights ? '<div class="card-highlights" style="margin-top:6px;">' + esc(r.highlights) + '</div>' : '')
+        + (r.desc ? '<p style="font-size:13.5px;color:#4C443A;margin:8px 0 0;white-space:pre-line;">' + esc(r.desc) + '</p>' : '')
+        + (media && media.syncWarning ? '<div class="alert-box info" style="margin:10px 0 0;">' + esc(media.syncWarning) + '</div>' : '')
+        + (media && media.truncated ? '<div class="alert-box info" style="margin:10px 0 0;">该文件夹文件较多，当前已载入前 250 项。</div>' : '')
+        + '</div>';
+
+      var scriptBox = r.script
+        ? '<div class="script-box"><strong style="font-size:12.5px;color:#6E5120;">WhatsApp 介绍话术</strong>'
+          + '<pre>' + esc(r.script) + '</pre>'
+          + '<button type="button" class="btn sm gold" data-act="copy-script" data-room-id="' + esc(r.id) + '">一键复制话术</button></div>'
+        : '';
+
+      var pdfHtml = '';
+      if (pdfs.length) {
+        pdfHtml = '<div style="margin-bottom:16px;"><h3 style="font-size:15px;margin:0 0 6px;">PDF 资料（' + pdfs.length + '）</h3>'
+          + '<div class="pdf-list">' + pdfs.map(function (pf) {
+            var isManualOrSel = (pf.p === '手动上传' || pf.p === 'Drive 选定');
+            return '<div class="pdf-card"><div class="pdf-info"><div class="pdf-icon">PDF</div>'
+              + '<div style="min-width:0;"><div class="pdf-name">' + esc(pf.n) + '</div>'
+              + '<div class="pdf-size">' + esc([fmtSize(pf.s), isAdminActive() ? pf.p : ''].filter(Boolean).join(' · ')) + '</div></div></div>'
+              + '<div style="display:flex;gap:6px;">'
+              + (pf.demo ? '<button type="button" class="btn sm" disabled>演示文件</button>'
+                : '<button type="button" class="btn sm soft" data-act="open-pdf" data-file-id="' + esc(pf.i) + '" data-file-name="' + esc(pf.n) + '">预览 / 下载</button>')
+              + (isAdminActive() && isManualOrSel && !pf.demo
+                ? '<button type="button" class="btn sm danger" data-act="del-manual-file" data-room-id="' + esc(r.id) + '" data-file-id="' + esc(pf.i) + '" data-file-name="' + esc(pf.n) + '">移除</button>'
+                : '')
+              + '</div></div>';
+          }).join('') + '</div></div>';
+      }
+
+      var photosHtml = '';
+      if (!media) {
+        photosHtml = '<div class="empty-state"><h3>正在从云端读取照片与资料…</h3></div>';
+      } else if (!imgs.length) {
+        photosHtml = '<div class="empty-state"><h3>暂无实拍照片</h3>'
+          + (isAdminActive() ? '<button type="button" class="btn gold" data-act="trigger-upload" data-room-id="' + esc(r.id) + '">上传照片</button>' : '')
+          + '</div>';
+      } else {
+        photosHtml = '<h3 style="font-size:15px;margin:0 0 8px;">实拍照片（' + imgs.length + '）</h3>'
+          + '<div class="feed-stack">' + imgs.map(function (img, idx) {
+            var isCover = (r.coverFileId === img.i) || (!r.coverFileId && idx === 0);
+            var isManualOrSel = (img.p === '手动上传' || img.p === 'Drive 选定');
+            return '<div class="feed-item"><div class="feed-img-box" data-file-id="' + esc(img.i) + '" data-room-id="' + esc(r.id) + '" data-idx="' + idx + '" data-alt="' + esc(img.n || r.name) + '"' + (idx < 2 ? ' data-eager="1"' : '') + '>'
+              + (isCover && isAdminActive() ? '<span class="cover-pill">当前封面</span>' : '')
+              + '<div class="img-skeleton"><span>加载实拍照片中…</span></div></div>'
+              + '<div class="feed-caption"><strong>' + esc(img.n || ('照片 ' + (idx + 1))) + '</strong>'
+              + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">'
+              + '<span>' + esc((idx + 1) + '/' + imgs.length) + (img.s ? ' · ' + esc(fmtSize(img.s)) : '') + '</span>'
+              + (isAdminActive() && !img.i.startsWith('demo_')
+                ? (!isCover ? '<button type="button" class="btn sm soft" data-act="set-cover" data-room-id="' + esc(r.id) + '" data-file-id="' + esc(img.i) + '">设为封面</button>' : '')
+                  + (isManualOrSel ? '<button type="button" class="btn sm danger" data-act="del-manual-file" data-room-id="' + esc(r.id) + '" data-file-id="' + esc(img.i) + '" data-file-name="' + esc(img.n) + '">移除</button>' : '')
+                : '')
+              + '</div></div></div>';
+          }).join('') + '</div>';
+      }
+
+      return top + hero + scriptBox + pdfHtml + photosHtml;
+    }
+
+    function renderManage() {
+      var totalPhotos = 0, totalPdfs = 0, linkedFolders = 0;
+      state.rooms.forEach(function (r) {
+        totalPhotos += r.photoCount || 0;
+        totalPdfs += r.pdfCount || 0;
+        if (r.driveFolderId) linkedFolders++;
+      });
+
+      var q = state.manageSearch.trim().toLowerCase();
+      var list = state.rooms.filter(function (r) {
+        if (!q) return true;
+        return (r.name + ' ' + r.zone + ' ' + r.category + ' ' + r.location).toLowerCase().indexOf(q) !== -1;
+      });
+
+      var stats = '<div class="stats-grid">'
+        + '<div class="stat-card"><div class="stat-num">' + state.rooms.length + '</div><div class="stat-label">厅房总数</div></div>'
+        + '<div class="stat-card"><div class="stat-num">' + totalPhotos + '</div><div class="stat-label">照片数量</div></div>'
+        + '<div class="stat-card"><div class="stat-num">' + totalPdfs + '</div><div class="stat-label">PDF 资料</div></div>'
+        + '<div class="stat-card"><div class="stat-num">' + linkedFolders + '</div><div class="stat-label">已绑云端夹</div></div>'
+        + '</div>';
+
+      var actions = '<div class="mgr-actions">'
+        + '<button type="button" class="btn gold" data-act="open-new-room">+ 新增厅房</button>'
+        + '<button type="button" class="btn primary" data-act="sync-all-rooms">同步全部云端夹</button>'
+        + '<button type="button" class="btn" data-act="export-backup">导出备份</button>'
+        + '<button type="button" class="btn" data-act="trigger-import">导入备份</button>'
+        + '<button type="button" class="btn soft" data-act="enter-preview">预览同事视角</button>'
+        + '</div>';
+
+      var verNote = state.backendVersion
+        ? '<div style="font-size:11.5px;color:var(--ink-subtle);margin-bottom:10px;">后端接口版本：v' + esc(state.backendVersion)
+          + (parseFloat(state.backendVersion) < 5 ? '（提示：更新为本包附带的 Code.gs v5.0 可解锁 Drive 浏览选文件、排序与备份恢复）' : '（已启用全部高级管理功能）') + '</div>'
+        : '';
+
+      var searchBar = '<div style="margin-bottom:12px;"><input class="search-input" style="width:100%;" id="manageSearchInput" type="search" value="' + esc(state.manageSearch) + '" placeholder="筛选厅房名称或园区…" /></div>';
+
+      var rows = !list.length
+        ? '<div class="empty-state"><h3>尚未添加厅房</h3><p>点上方「+ 新增厅房」，粘贴 Google Drive 文件夹链接或直接上传照片即可完成配置。</p></div>'
+        : '<div class="mgr-list">' + list.map(function (r) {
+            var realIdx = state.rooms.findIndex(function (x) { return x.id === r.id; });
+            return '<div class="mgr-row">'
+              + '<div class="mgr-row-top"><div><p class="mgr-row-title">' + esc(r.name) + '</p>'
+              + '<div class="mgr-row-meta">' + esc([r.zone || '未设园区', r.category, r.photoCount + ' 图', r.pdfCount + ' PDF'].join(' · ')) + '</div>'
+              + (r.driveFolderId ? '<div class="mgr-row-meta">上次同步：' + esc(fmtTime(r.lastSyncedAt)) + '</div>' : '')
+              + '</div>'
+              + '<span class="sync-tag' + (r.driveFolderId ? '' : ' local') + '">' + (r.driveFolderId ? '云端自动夹' : '手动管理') + '</span></div>'
+              + '<div class="mgr-row-btns">'
+              + '<button type="button" class="btn sm soft" data-act="edit-room" data-room-id="' + esc(r.id) + '">编辑 / 绑文件</button>'
+              + '<button type="button" class="btn sm" data-act="trigger-upload" data-room-id="' + esc(r.id) + '">上传</button>'
+              + (r.driveFolderId ? '<button type="button" class="btn sm" data-act="sync-one-room" data-room-id="' + esc(r.id) + '">同步</button>' : '')
+              + '<button type="button" class="btn sm" data-act="open-detail" data-room-id="' + esc(r.id) + '">查看</button>'
+              + '<button type="button" class="btn sm" data-act="move-room" data-dir="-1" data-room-id="' + esc(r.id) + '"' + (realIdx <= 0 ? ' disabled' : '') + '>上移</button>'
+              + '<button type="button" class="btn sm" data-act="move-room" data-dir="1" data-room-id="' + esc(r.id) + '"' + (realIdx >= state.rooms.length - 1 ? ' disabled' : '') + '>下移</button>'
+              + '<button type="button" class="btn sm danger" data-act="delete-room" data-room-id="' + esc(r.id) + '">删除</button>'
+              + '</div></div>';
+          }).join('') + '</div>';
+
+      return stats + actions + verNote + searchBar + rows;
+    }
+
+    function renderContent() {
+      var area = $('contentArea');
+      if (state.detailRoomId) {
+        area.innerHTML = renderDetail(state.detailRoomId);
+        observeAllSlots(area);
+        if (!state.mediaCache.has(state.detailRoomId)) {
+          ensureRoomMedia(state.detailRoomId, false).then(function () {
+            if (state.detailRoomId) renderContent();
+          }).catch(function (err) {
+            showToast('读取厅房资料失败：' + err.message);
+          });
+        }
+        return;
+      }
+
+      if (state.tab === 'manage' && isAdminActive()) {
+        area.innerHTML = renderManage();
+        var ms = $('manageSearchInput');
+        if (ms) {
+          ms.addEventListener('input', function () {
+            state.manageSearch = ms.value;
+            var pos = ms.selectionStart;
+            renderContent();
+            var next = $('manageSearchInput');
+            if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (e) {} }
+          });
+        }
+        return;
+      }
+
+      var filtered = getFilteredRooms();
+      if (state.tab === 'feed') {
+        area.innerHTML = renderFeed(filtered);
+        observeAllSlots(area);
+        prefetchMediaForRooms(filtered);
+      } else {
+        area.innerHTML = renderOverview(filtered);
+        observeAllSlots(area);
+        prefetchMediaForRooms(filtered);
+      }
+    }
+
+    function renderAll() {
+      renderChrome();
+      if (CONFIG_API_URL && !state.connected) {
+        showGate('');
+        return;
+      }
+      $('gateView').classList.add('hidden');
+      $('mainApp').classList.remove('hidden');
+      renderParksAndCategories();
+      renderContent();
+    }
+
+    // ==================== Login / Connect Flows ====================
+    function doLogin(apiUrl, passcode, source) {
+      var url = String(apiUrl || '').trim();
+      var pw = String(passcode || '').trim();
+      if (!url) {
+        if (source === 'gate') showGate('请先在「连接 / 设置」中填写接口网址。');
+        else setSettingsAlert('err', '请先填写 Google Apps Script /exec 接口网址。');
+        return Promise.resolve();
+      }
+      if (!pw) {
+        if (source === 'gate') showGate('请输入访问口令。');
+        else setSettingsAlert('err', '请输入访问口令。');
+        return Promise.resolve();
+      }
+      if (source !== 'gate') setSettingsAlert('info', '正在验证并同步图库，请稍候…');
+
+      return apiPost({ action: 'login' }, { apiUrl: url, passcode: pw, skipAutoLogout: true })
+        .then(function (loginRes) {
+          state.apiUrl = url;
+          state.passcode = pw;
+          state.role = loginRes.role === 'admin' ? 'admin' : 'viewer';
+          state.backendVersion = String(loginRes.version || '4.0');
+          state.connected = true;
+          state.previewAsViewer = false;
+          state.mediaCache.clear();
+          state.detailRoomId = null;
+          safeLSSet(LS_API, url);
+          safeLSSet(LS_KEY, pw);
+          return apiPost({ action: 'listRooms' });
+        }).then(function (listRes) {
+          state.rooms = (Array.isArray(listRes.rooms) ? listRes.rooms : []).map(normalizeRoom);
+          if (listRes.version) state.backendVersion = String(listRes.version);
+          setSettingsAlert('ok', '连接成功！已载入 ' + state.rooms.length + ' 个厅房。');
+          closeModal('settingsModal');
+          renderAll();
+          showToast('已同步 ' + state.rooms.length + ' 个厅房');
+        }).catch(function (err) {
+          var msg = err && err.message ? err.message : '登录失败，请检查网址与口令。';
+          if (source === 'gate') showGate(msg);
+          else setSettingsAlert('err', '登录失败：' + msg);
+        });
+    }
+
+    function openSettingsModal() {
+      $('apiUrlInput').value = state.apiUrl || CONFIG_API_URL || safeLSGet(LS_API) || '';
+      $('passcodeInput').value = state.passcode || '';
+      refreshCacheInfo();
+      if (state.connected) {
+        setSettingsAlert('ok', '当前已连接到后端（' + state.rooms.length + ' 个厅房）。重新输入口令可切换会话。');
+      } else if (!$('settingsAlert').classList.contains('err')) {
+        setSettingsAlert('', '');
+      }
+      openModal('settingsModal');
+    }
+
+    // ==================== Management Editor & Drive Picker ====================
+    function openRoomEditor(roomObj) {
+      var r = roomObj ? Object.assign({}, roomObj) : {
+        id: '', name: '', zone: state.activePark === 'semenyih' ? '士毛月 Semenyih' : '',
+        category: '追思厅', location: '', capacity: '', highlights: '', desc: '', script: '',
+        driveFolderId: '', includeSubfolders: true
+      };
+      state.editingRoom = r;
+      state.editorPreview = null;
+      state.editorSelectedItems = [];
+
+      $('roomEditorTitle').textContent = r.id ? '编辑厅房资料' : '新增厅房';
+      var zoneChips = PRESET_PARKS.map(function (p) {
+        return '<button type="button" class="chip" data-act="fill-zone" data-val="' + esc(p.label) + '">' + esc(p.label) + '</button>';
+      }).join('') + '<button type="button" class="chip" data-act="fill-zone" data-val="关丹">关丹</button>';
+      var catChips = ['追思厅', '礼堂', '骨灰殿', '家族位', '陵园福地', '其他'].map(function (c) {
+        return '<button type="button" class="chip" data-act="fill-cat" data-val="' + esc(c) + '">' + esc(c) + '</button>';
+      }).join('');
+
+      $('roomEditorBody').innerHTML =
+        '<div id="editorAlert" class="alert-box hidden"></div>'
+        + '<div class="field"><label for="edName">厅房名称 *</label>'
+        + '<input id="edName" type="text" value="' + esc(r.name) + '" placeholder="例如：士毛月 · 静雅追思厅 A" /></div>'
+        + '<div class="two-col">'
+        + '<div class="field"><label for="edZone">园区 / 分区</label>'
+        + '<input id="edZone" type="text" value="' + esc(r.zone) + '" placeholder="例如：士毛月 Semenyih" />'
+        + '<div class="chip-row">' + zoneChips + '</div></div>'
+        + '<div class="field"><label for="edCategory">厅房分类</label>'
+        + '<input id="edCategory" type="text" value="' + esc(r.category) + '" placeholder="追思厅 / 礼堂 / 骨灰殿" />'
+        + '<div class="chip-row">' + catChips + '</div></div>'
+        + '</div>'
+        + '<div class="two-col">'
+        + '<div class="field"><label for="edLocation">具体位置 / 楼层</label>'
+        + '<input id="edLocation" type="text" value="' + esc(r.location) + '" placeholder="例如：Level 6 / 主馆二楼" /></div>'
+        + '<div class="field"><label for="edCapacity">容纳人数 / 规格</label>'
+        + '<input id="edCapacity" type="text" value="' + esc(r.capacity) + '" placeholder="例如：约 60–80 人" /></div>'
+        + '</div>'
+        + '<div class="field"><label for="edHighlights">核心亮点（显示在卡片上）</label>'
+        + '<input id="edHighlights" type="text" value="' + esc(r.highlights) + '" placeholder="例如：独立休息室 · 柔和暖光 · 音响投影" /></div>'
+        + '<div class="field"><label for="edDesc">详细简介（选填）</label>'
+        + '<textarea id="edDesc" placeholder="补充更多说明…">' + esc(r.desc) + '</textarea></div>'
+        + '<div class="field"><label for="edScript">WhatsApp 介绍话术（同事一键复制）</label>'
+        + '<textarea id="edScript" placeholder="输入可直接发给客户的话术…">' + esc(r.script) + '</textarea></div>'
+        + '<div class="bind-box"><h4>绑定 Google Drive 文件夹（自动同步照片与 PDF）</h4>'
+        + '<div class="field" style="margin-bottom:8px;"><input id="edFolderInput" type="text" value="' + esc(r.driveFolderId) + '" placeholder="粘贴 Drive 文件夹链接或 ID（留空则仅用手动上传）" /></div>'
+        + '<label class="check-row"><input type="checkbox" id="edIncludeSub"' + (r.includeSubfolders !== false ? ' checked' : '') + ' /> 同时扫描子文件夹内的照片与 PDF</label>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">'
+        + '<button type="button" class="btn sm soft" id="previewFolderBtn">检测文件夹</button>'
+        + '<button type="button" class="btn sm" id="openDrivePickerBtn">从 Drive 浏览选文件 / 整夹</button>'
+        + (r.driveFolderId ? '<button type="button" class="btn sm danger" id="clearFolderBtn">解除绑定</button>' : '')
+        + '</div>'
+        + '<div id="editorFolderStatus" class="field-hint" style="margin-top:8px;"></div></div>'
+        + '<div class="bind-box"><h4>或直接从手机 / 电脑上传文件</h4>'
+        + '<div class="field-hint" style="margin:0 0 8px;">单文件上限 12MB，上传后保存在你自己的云端 _uploads 目录，绝不修改共享原文件夹。</div>'
+        + '<button type="button" class="btn sm" id="edPickUploadBtn">选择照片 / PDF 上传</button>'
+        + '<div id="edUploadQueueInfo" class="field-hint"></div></div>';
+
+      $('roomEditorFoot').innerHTML =
+        '<button type="button" class="btn" data-close-modal="roomEditorModal">取消</button>'
+        + '<button type="button" class="btn gold" id="saveRoomBtn">保存厅房</button>';
+
+      $('previewFolderBtn').onclick = function () {
+        var inp = $('edFolderInput').value.trim();
+        if (!inp) { $('editorFolderStatus').textContent = '请先粘贴 Google Drive 文件夹链接或 ID。'; return; }
+        $('editorFolderStatus').textContent = '正在检测文件夹…';
+        apiPost({
+          action: 'previewDriveFolder',
+          folderInput: inp,
+          includeSubfolders: $('edIncludeSub').checked
+        }).then(function (res) {
+          state.editorPreview = res;
+          $('editorFolderStatus').innerHTML = '<span style="color:var(--ok);font-weight:600;">检测成功：「' + esc(res.folderName) + '」含 ' + res.photoCount + ' 张照片、' + res.pdfCount + ' 份 PDF' + (res.truncated ? '（已达单夹 250 项上限）' : '') + '</span>';
+        }).catch(function (err) {
+          $('editorFolderStatus').innerHTML = '<span style="color:var(--danger);">检测失败：' + esc(err.message) + '</span>';
+        });
+      };
+
+      $('openDrivePickerBtn').onclick = function () {
+        openDrivePicker($('edFolderInput').value.trim());
+      };
+
+      var clrBtn = $('clearFolderBtn');
+      if (clrBtn) {
+        clrBtn.onclick = function () {
+          $('edFolderInput').value = '';
+          $('editorFolderStatus').textContent = '已清空文件夹链接，点击「保存厅房」后解除绑定。';
+        };
+      }
+
+      $('edPickUploadBtn').onclick = function () {
+        state.uploadTargetRoomId = r.id || '__EDITOR_NEW__';
+        $('directUploadInput').value = '';
+        $('directUploadInput').click();
+      };
+
+      $('saveRoomBtn').onclick = saveRoomFromEditor;
+      openModal('roomEditorModal');
+    }
+
+    function saveRoomFromEditor() {
+      var name = $('edName').value.trim();
+      if (!name) {
+        var al = $('editorAlert');
+        al.className = 'alert-box err';
+        al.textContent = '请先填写厅房名称。';
+        return;
+      }
+      var zone = $('edZone').value.trim();
+      var category = $('edCategory').value.trim();
+      var location = $('edLocation').value.trim();
+      var capacity = $('edCapacity').value.trim();
+      var highlights = $('edHighlights').value.trim();
+      var desc = $('edDesc').value.trim();
+      var script = $('edScript').value.trim();
+      var folderInput = $('edFolderInput').value.trim();
+      var includeSub = $('edIncludeSub').checked;
+
+      // Also pack structured desc fallback if talking to older v4.0 backend
+      var packedDesc = desc;
+      if (parseFloat(state.backendVersion || '4') < 5) {
+        var metaLines = [];
+        if (category) metaLines.push('分类：' + category);
+        if (location) metaLines.push('位置：' + location);
+        if (capacity) metaLines.push('规格：' + capacity);
+        if (highlights) metaLines.push('亮点：' + highlights);
+        if (desc) metaLines.push(desc);
+        packedDesc = metaLines.join('\n');
+      }
+
+      var payloadRoom = {
+        id: state.editingRoom ? state.editingRoom.id : '',
+        name: name,
+        zone: zone,
+        category: category,
+        location: location,
+        capacity: capacity,
+        highlights: highlights,
+        desc: packedDesc,
+        note: script,
+        script: script,
+        driveFolderInput: folderInput,
+        includeSubfolders: includeSub
+      };
+      if (state.editorSelectedItems.length > 0 && parseFloat(state.backendVersion || '4') >= 5) {
+        payloadRoom.selectedItems = state.editorSelectedItems;
+      }
+
+      var btn = $('saveRoomBtn');
+      btn.disabled = true;
+      btn.textContent = '保存中…';
+      apiPost({ action: 'saveRoom', room: payloadRoom }).then(function (res) {
+        var saved = normalizeRoom(res.room);
+        var idx = state.rooms.findIndex(function (x) { return x.id === saved.id; });
+        if (idx !== -1) state.rooms[idx] = saved;
+        else state.rooms.unshift(saved);
+        state.mediaCache.delete(saved.id);
+        closeModal('roomEditorModal');
+        renderAll();
+        showToast('已保存「' + saved.name + '」');
+      }).catch(function (err) {
+        var al = $('editorAlert');
+        al.className = 'alert-box err';
+        al.textContent = '保存失败：' + err.message;
+      }).finally(function () {
+        btn.disabled = false;
+        btn.textContent = '保存厅房';
+      });
+    }
+
+    function openDrivePicker(initialFolder) {
+      state.picker.selected = new Map();
+      state.picker.history = [];
+      openModal('drivePickerModal');
+      loadDrivePickerFolder(initialFolder || '', true);
+    }
+
+    function loadDrivePickerFolder(folderInput, resetHistory) {
+      $('drivePickerBody').innerHTML = '<div class="empty-state" style="padding:24px;"><p style="margin:0;">正在读取 Google Drive 目录…</p></div>';
+      $('drivePickerFoot').innerHTML = '<button type="button" class="btn" data-close-modal="drivePickerModal">关闭</button>';
+
+      apiPost({ action: 'list', folderId: folderInput || '' }).then(function (res) {
+        if (resetHistory) {
+          state.picker.history = [{ id: res.folderId, name: res.folderName || '根目录' }];
+        } else {
+          var existingIdx = state.picker.history.findIndex(function (h) { return h.id === res.folderId; });
+          if (existingIdx !== -1) state.picker.history = state.picker.history.slice(0, existingIdx + 1);
+          else state.picker.history.push({ id: res.folderId, name: res.folderName || '子文件夹' });
+        }
+        state.picker.folderId = res.folderId;
+        state.picker.folders = res.folders || [];
+        state.picker.files = res.files || [];
+        renderDrivePickerBody();
+      }).catch(function (err) {
+        var isOldBackend = String(err.message || '').indexOf('未知操作') !== -1;
+        $('drivePickerBody').innerHTML =
+          '<div class="alert-box ' + (isOldBackend ? 'info' : 'err') + '">'
+          + (isOldBackend
+              ? '当前部署的后端是 v4.0，暂不支持可视化浏览选文件。你可以先关闭此窗口，直接把 Google Drive 文件夹链接粘贴到输入框中点「检测文件夹」；或把 Apps Script 更新为本压缩包里的 apps-script/Code.gs（v5.0）后再使用此功能。'
+              : '读取失败：' + esc(err.message))
+          + '</div>'
+          + '<div class="field"><label>也可直接粘贴任意共享文件夹链接跳转：</label>'
+          + '<div style="display:flex;gap:8px;"><input id="pickerJumpInput" type="text" placeholder="粘贴链接或文件夹 ID" />'
+          + '<button type="button" class="btn sm gold" id="pickerJumpBtn">打开</button></div></div>';
+        var jb = $('pickerJumpBtn');
+        if (jb) jb.onclick = function () { loadDrivePickerFolder($('pickerJumpInput').value.trim(), true); };
+      });
+    }
+
+    function renderDrivePickerBody() {
+      var crumbs = state.picker.history.map(function (h, i) {
+        return (i > 0 ? '<span>/</span>' : '') + '<button type="button" class="crumb" data-act="picker-crumb" data-folder-id="' + esc(h.id) + '">' + esc(h.name) + '</button>';
+      }).join('');
+
+      var jumpBar = '<div style="display:flex;gap:6px;margin-bottom:8px;">'
+        + '<input class="search-input" style="padding:7px 10px;font-size:12.5px;" id="pickerJumpInput" type="text" placeholder="粘贴其他 Drive 共享文件夹链接跳转…" />'
+        + '<button type="button" class="btn sm" id="pickerJumpBtn">跳转</button></div>';
+
+      var foldersHtml = state.picker.folders.map(function (f) {
+        return '<div class="picker-item" data-act="picker-open-folder" data-folder-id="' + esc(f.id) + '">'
+          + '<div class="picker-item-left"><span style="font-size:18px;">📁</span>'
+          + '<div style="min-width:0;"><div class="picker-item-name">' + esc(f.name) + '</div><div class="picker-item-meta">点击进入</div></div></div>'
+          + '<span style="color:var(--ink-subtle);">›</span></div>';
+      }).join('');
+
+      var filesHtml = state.picker.files.map(function (f) {
+        var sel = state.picker.selected.has(f.id);
+        return '<div class="picker-item' + (sel ? ' selected' : '') + '" data-act="picker-toggle-file" data-file-id="' + esc(f.id) + '">'
+          + '<div class="picker-item-left"><span style="font-size:17px;">' + (f.kind === 'pdf' ? '📄' : '🖼️') + '</span>'
+          + '<div style="min-width:0;"><div class="picker-item-name">' + esc(f.name) + '</div>'
+          + '<div class="picker-item-meta">' + esc(fmtSize(f.size)) + '</div></div></div>'
+          + '<span style="font-weight:700;color:' + (sel ? 'var(--gold-dark)' : 'var(--ink-subtle)') + ';">' + (sel ? '已选' : '选择') + '</span></div>';
+      }).join('');
+
+      $('drivePickerBody').innerHTML =
+        '<div class="breadcrumbs">' + crumbs + '</div>'
+        + jumpBar
+        + '<div class="picker-list">' + (foldersHtml + filesHtml || '<div class="empty-state" style="padding:18px;"><p style="margin:0;">当前文件夹为空（无图片或 PDF）。</p></div>') + '</div>';
+
+      var jb = $('pickerJumpBtn');
+      if (jb) jb.onclick = function () { loadDrivePickerFolder($('pickerJumpInput').value.trim(), true); };
+
+      var selCount = state.picker.selected.size;
+      $('drivePickerFoot').innerHTML =
+        '<button type="button" class="btn soft" id="bindCurrentFolderBtn">绑定当前整个文件夹</button>'
+        + '<button type="button" class="btn gold" id="confirmSelectedFilesBtn"' + (selCount ? '' : ' disabled') + '>添加已选文件（' + selCount + '）</button>';
+
+      $('bindCurrentFolderBtn').onclick = function () {
+        var fi = $('edFolderInput');
+        if (fi) fi.value = state.picker.folderId;
+        var st = $('editorFolderStatus');
+        var cur = state.picker.history[state.picker.history.length - 1];
+        if (st) st.innerHTML = '<span style="color:var(--ok);font-weight:600;">已绑定整夹：「' + esc(cur ? cur.name : state.picker.folderId) + '」（保存后自动同步）</span>';
+        closeModal('drivePickerModal');
+      };
+
+      $('confirmSelectedFilesBtn').onclick = function () {
+        state.editorSelectedItems = Array.from(state.picker.selected.values());
+        var st = $('editorFolderStatus');
+        if (st) st.innerHTML = '<span style="color:var(--ok);font-weight:600;">已勾选 ' + state.editorSelectedItems.length + ' 个 Drive 文件（保存后自动加入，绝不删除原文件）</span>';
+        closeModal('drivePickerModal');
+      };
+    }
+
+    // ==================== Direct Mobile Upload ====================
+    function handleDirectFilesSelected(fileList) {
+      var files = Array.prototype.slice.call(fileList || []);
+      if (!files.length) return;
+      var targetId = state.uploadTargetRoomId;
+
+      var prepareRoom = (targetId === '__EDITOR_NEW__' || !targetId)
+        ? (function () {
+            var name = $('edName') ? $('edName').value.trim() : '';
+            if (!name) {
+              showToast('请先填写厅房名称后再上传文件');
+              return Promise.reject(new Error('缺少厅房名称'));
+            }
+            return apiPost({
+              action: 'saveRoom',
+              room: {
+                name: name,
+                zone: $('edZone') ? $('edZone').value.trim() : '',
+                category: $('edCategory') ? $('edCategory').value.trim() : '',
+                location: $('edLocation') ? $('edLocation').value.trim() : '',
+                capacity: $('edCapacity') ? $('edCapacity').value.trim() : '',
+                highlights: $('edHighlights') ? $('edHighlights').value.trim() : '',
+                desc: $('edDesc') ? $('edDesc').value.trim() : '',
+                note: $('edScript') ? $('edScript').value.trim() : '',
+                script: $('edScript') ? $('edScript').value.trim() : '',
+                driveFolderInput: $('edFolderInput') ? $('edFolderInput').value.trim() : '',
+                includeSubfolders: $('edIncludeSub') ? $('edIncludeSub').checked : true
+              }
+            }).then(function (res) {
+              var saved = normalizeRoom(res.room);
+              state.rooms.unshift(saved);
+              if (state.editingRoom) state.editingRoom.id = saved.id;
+              return saved.id;
+            });
+          })()
+        : Promise.resolve(targetId);
+
+      prepareRoom.then(function (roomId) {
+        var idx = 0, okCount = 0;
+        function nextFile() {
+          if (idx >= files.length) {
+            state.mediaCache.delete(roomId);
+            showToast('上传完成：成功 ' + okCount + '/' + files.length + ' 个');
+            if ($('edUploadQueueInfo')) $('edUploadQueueInfo').textContent = '已完成上传 ' + okCount + '/' + files.length + ' 个文件';
+            renderAll();
+            return;
+          }
+          var f = files[idx++];
+          if (f.size > 12 * 1024 * 1024) {
+            showToast('跳过超大文件（>12MB）：' + f.name);
+            nextFile();
+            return;
+          }
+          showToast('正在上传 ' + idx + '/' + files.length + '：' + f.name, 5000);
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            var resStr = String(ev.target.result || '');
+            var b64 = resStr.indexOf(',') !== -1 ? resStr.split(',')[1] : resStr;
+            apiPost({
+              action: 'uploadRoomFile',
+              roomId: roomId,
+              fileName: f.name,
+              mimeType: f.type || 'application/octet-stream',
+              base64: b64
+            }).then(function (res) {
+              okCount++;
+              if (res.room) {
+                var norm = normalizeRoom(res.room);
+                var rIdx = state.rooms.findIndex(function (x) { return x.id === roomId; });
+                if (rIdx !== -1) state.rooms[rIdx] = norm;
+              }
+            }).catch(function (err) {
+              showToast('上传失败：' + f.name + '（' + err.message + '）', 3200);
+            }).finally(nextFile);
+          };
+          reader.onerror = function () { nextFile(); };
+          reader.readAsDataURL(f);
+        }
+        nextFile();
+      }).catch(function () {});
+    }
+
+    // ==================== Sync All Rooms Loop ====================
+    function syncAllRoomsLoop() {
+      var round = 0, totalSynced = 0;
+      function step() {
+        round++;
+        showToast('正在同步云端文件夹（第 ' + round + ' 轮）…', 8000);
+        apiPost({ action: 'syncAllRooms' }).then(function (res) {
+          if (Array.isArray(res.rooms)) state.rooms = res.rooms.map(normalizeRoom);
+          state.mediaCache.clear();
+          totalSynced += Number(res.syncedCount) || 0;
+          if (res.remainingCount > 0 && round < 10) {
+            step();
+          } else {
+            renderAll();
+            var failCount = Array.isArray(res.failed) ? res.failed.length : 0;
+            showToast('同步完成：已更新 ' + totalSynced + ' 个文件夹' + (failCount ? '，' + failCount + ' 个失败' : ''));
+          }
+        }).catch(function (err) {
+          showToast('同步失败：' + err.message);
+        });
+      }
+      step();
+    }
+
+    // ==================== PDF Preview Modal ====================
+    function openPdfModal(fileId, fileName) {
+      $('pdfModalTitle').textContent = fileName || 'PDF 资料';
+      $('pdfModalBody').innerHTML = '<div class="empty-state" style="padding:26px;"><p style="margin:0;">正在载入 PDF 文件，请稍候…</p></div>';
+      $('pdfModalFoot').innerHTML = '<button type="button" class="btn" data-close-modal="pdfModal">关闭</button>';
+      openModal('pdfModal');
+
+      getCachedOrFetchBlobUrl(fileId).then(function (url) {
+        $('pdfModalBody').innerHTML = '<iframe class="pdf-frame" src="' + esc(url) + '" title="' + esc(fileName) + '"></iframe>'
+          + '<div class="field-hint" style="margin-top:8px;">若手机浏览器未直接渲染 PDF，请点下方「新窗口打开 / 下载」。</div>';
+        $('pdfModalFoot').innerHTML =
+          '<a class="btn gold" href="' + esc(url) + '" download="' + esc(fileName || 'document.pdf') + '" target="_blank" rel="noopener">新窗口打开 / 下载 PDF</a>'
+          + '<button type="button" class="btn" data-close-modal="pdfModal">关闭</button>';
+      }).catch(function (err) {
+        $('pdfModalBody').innerHTML = '<div class="alert-box err">加载 PDF 失败：' + esc(err.message) + '</div>';
+      });
+    }
+
+    // ==================== Lightbox (Pinch-to-Zoom + Swipe + Keyboard) ====================
+    function openLightbox(roomId, startIdx) {
+      var room = getRoomById(roomId);
+      if (!room) return;
+      var media = state.mediaCache.get(roomId);
+      var list = (media && media.images && media.images.length)
+        ? media.images
+        : (room.coverFileId ? [{ i: room.coverFileId, n: room.name }] : []);
+      if (!list.length) return;
+      state.lbList = list;
+      state.lbIndex = Math.max(0, Math.min(list.length - 1, startIdx || 0));
+      state.lbScale = 1; state.lbTx = 0; state.lbTy = 0;
+      $('lightbox').classList.add('open');
+      renderLightboxSlide();
+    }
+
+    function renderLightboxSlide() {
+      var item = state.lbList[state.lbIndex];
+      if (!item) return;
+      state.lbScale = 1; state.lbTx = 0; state.lbTy = 0;
+      applyLbTransform();
+      $('lbMeta').textContent = (state.lbIndex + 1) + ' / ' + state.lbList.length + ' · ' + (item.n || '');
+      $('lbPrevBtn').style.display = state.lbList.length > 1 ? 'flex' : 'none';
+      $('lbNextBtn').style.display = state.lbList.length > 1 ? 'flex' : 'none';
+      var img = $('lbImg');
+      img.style.opacity = '0.3';
+      getCachedOrFetchBlobUrl(item.i).then(function (url) {
+        if (state.lbList[state.lbIndex] && state.lbList[state.lbIndex].i === item.i) {
+          img.src = url;
+          img.style.opacity = '1';
+        }
+      }).catch(function () {
+        showToast('原图加载失败');
+        img.style.opacity = '1';
+      });
+    }
+
+    function applyLbTransform() {
+      $('lbImg').style.transform = 'translate(' + state.lbTx + 'px,' + state.lbTy + 'px) scale(' + state.lbScale + ')';
+    }
+
+    function closeLightbox() { $('lightbox').classList.remove('open'); }
+
+    (function initLightboxGestures() {
+      var stage = $('lbStage');
+      var pointers = new Map();
+      var startDist = 0, startScale = 1, lastX = 0, lastY = 0, swipeStartX = 0, lastTap = 0;
+
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('.lb-nav')) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          lastX = e.clientX; lastY = e.clientY; swipeStartX = e.clientX;
+        } else if (pointers.size === 2) {
+          var pts = Array.from(pointers.values());
+          startDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          startScale = state.lbScale;
+        }
+      });
+      stage.addEventListener('pointermove', function (e) {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 2 && startDist > 0) {
+          var pts = Array.from(pointers.values());
+          var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          state.lbScale = Math.max(1, Math.min(5, startScale * (d / startDist)));
+          if (state.lbScale === 1) { state.lbTx = 0; state.lbTy = 0; }
+          applyLbTransform();
+        } else if (pointers.size === 1 && state.lbScale > 1) {
+          state.lbTx += (e.clientX - lastX);
+          state.lbTy += (e.clientY - lastY);
+          lastX = e.clientX; lastY = e.clientY;
+          applyLbTransform();
+        }
+      });
+      stage.addEventListener('pointerup', function (e) {
+        if (pointers.size === 1 && state.lbScale === 1 && !e.target.closest('.lb-nav')) {
+          var dx = e.clientX - swipeStartX;
+          if (Math.abs(dx) > 60 && state.lbList.length > 1) {
+            state.lbIndex = (state.lbIndex + (dx < 0 ? 1 : -1) + state.lbList.length) % state.lbList.length;
+            renderLightboxSlide();
+          } else {
+            var now = Date.now();
+            if (now - lastTap < 280) {
+              state.lbScale = state.lbScale > 1 ? 1 : 2.2;
+              state.lbTx = 0; state.lbTy = 0;
+              applyLbTransform();
+            }
+            lastTap = now;
+          }
+        }
+        pointers.delete(e.pointerId);
+      });
+      stage.addEventListener('pointercancel', function (e) { pointers.delete(e.pointerId); });
+
+      document.addEventListener('keydown', function (e) {
+        if (!$('lightbox').classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft' && state.lbList.length > 1) { state.lbIndex = (state.lbIndex - 1 + state.lbList.length) % state.lbList.length; renderLightboxSlide(); }
+        else if (e.key === 'ArrowRight' && state.lbList.length > 1) { state.lbIndex = (state.lbIndex + 1) % state.lbList.length; renderLightboxSlide(); }
+      });
+    })();
+
+    // ==================== Event Delegation ====================
+    document.addEventListener('click', function (e) {
+      // Close modal button or backdrop click
+      var closeBtn = e.target.closest('[data-close-modal]');
+      if (closeBtn) { closeModal(closeBtn.getAttribute('data-close-modal')); return; }
+      if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+        closeModal(e.target.id); return;
+      }
+
+      // Password visibility toggle
+      var pwBtn = e.target.closest('[data-toggle-pw]');
+      if (pwBtn) {
+        var inp = $(pwBtn.getAttribute('data-toggle-pw'));
+        if (inp) {
+          var show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          pwBtn.textContent = show ? '隐藏' : '显示';
+        }
+        return;
+      }
+
+      // Mode tab switch
+      var tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) {
+        state.tab = tabBtn.getAttribute('data-tab');
+        state.detailRoomId = null;
+        renderChrome();
+        renderParksAndCategories();
+        renderContent();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      var actEl = e.target.closest('[data-act]');
+      if (!actEl) return;
+      var act = actEl.getAttribute('data-act');
+      var rid = actEl.getAttribute('data-room-id') || '';
+      var fid = actEl.getAttribute('data-file-id') || '';
+
+      if (act === 'pick-park') {
+        state.activePark = actEl.getAttribute('data-slug') || 'all';
+        state.activeCategory = '全部';
+        syncHash(state.activePark);
+        renderParksAndCategories();
+        renderContent();
+      } else if (act === 'pick-cat') {
+        state.activeCategory = actEl.getAttribute('data-cat') || '全部';
+        renderParksAndCategories();
+        renderContent();
+      } else if (act === 'toggle-fav') {
+        if (state.favs.has(rid)) { state.favs.delete(rid); showToast('已取消收藏'); }
+        else { state.favs.add(rid); showToast('已加入收藏'); }
+        safeLSSet(LS_FAVS, JSON.stringify(Array.from(state.favs)));
+        renderParksAndCategories();
+        renderContent();
+      } else if (act === 'open-detail') {
+        state.detailRoomId = rid;
+        renderParksAndCategories();
+        renderContent();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (act === 'back-list') {
+        state.detailRoomId = null;
+        renderParksAndCategories();
+        renderContent();
+      } else if (act === 'copy-script') {
+        var r = getRoomById(rid);
+        if (r && r.script) copyText(r.script, '已复制 WhatsApp 介绍话术');
+      } else if (act === 'copy-room-link') {
+        var base = window.location.href.split('#')[0];
+        copyText(base + '#room=' + encodeURIComponent(rid), '已复制厅房直达链接');
+      } else if (act === 'lightbox') {
+        openLightbox(rid, Number(actEl.getAttribute('data-idx') || '0'));
+      } else if (act === 'jump-slide') {
+        var idx = Number(actEl.getAttribute('data-idx') || '0');
+        var strip = document.querySelector('[data-strip-room="' + rid.replace(/"/g, '') + '"]');
+        if (strip) strip.scrollTo({ left: strip.clientWidth * idx, behavior: 'smooth' });
+        var row = actEl.parentElement;
+        if (row) {
+          row.querySelectorAll('.mini-thumb').forEach(function (t, i) { t.classList.toggle('active', i === idx); });
+        }
+      } else if (act === 'retry-img') {
+        var slot = actEl.closest('[data-file-id]');
+        if (slot) {
+          slot.setAttribute('data-loaded', '0');
+          var skel = slot.querySelector('.img-skeleton');
+          if (skel) { skel.classList.remove('error'); skel.innerHTML = '<span>重新加载中…</span>'; }
+          loadImageSlot(slot);
+        }
+      } else if (act === 'open-pdf') {
+        openPdfModal(fid, actEl.getAttribute('data-file-name') || 'document.pdf');
+      } else if (act === 'open-new-room' && isAdminActive()) {
+        openRoomEditor(null);
+      } else if (act === 'edit-room' && isAdminActive()) {
+        openRoomEditor(getRoomById(rid));
+      } else if (act === 'delete-room' && isAdminActive()) {
+        var dr = getRoomById(rid);
+        if (dr && confirm('确定从图库清单中删除「' + dr.name + '」吗？（不会删除 Google Drive 里的原文件夹与原照片）')) {
+          apiPost({ action: 'deleteRoom', roomId: rid }).then(function () {
+            state.rooms = state.rooms.filter(function (x) { return x.id !== rid; });
+            state.mediaCache.delete(rid);
+            if (state.detailRoomId === rid) state.detailRoomId = null;
+            renderAll();
+            showToast('已删除厅房');
+          }).catch(function (err) { showToast('删除失败：' + err.message); });
+        }
+      } else if (act === 'trigger-upload' && isAdminActive()) {
+        state.uploadTargetRoomId = rid;
+        $('directUploadInput').value = '';
+        $('directUploadInput').click();
+      } else if (act === 'sync-one-room' && isAdminActive()) {
+        showToast('正在同步云端文件夹…', 5000);
+        ensureRoomMedia(rid, true).then(function (info) {
+          renderAll();
+          showToast(info.syncWarning || ('同步完成：' + info.images.length + ' 图 · ' + info.pdfs.length + ' PDF'));
+        }).catch(function (err) { showToast('同步失败：' + err.message); });
+      } else if (act === 'sync-all-rooms' && isAdminActive()) {
+        syncAllRoomsLoop();
+      } else if (act === 'set-cover' && isAdminActive()) {
+        apiPost({ action: 'setRoomCover', roomId: rid, coverFileId: fid }).then(function (res) {
+          if (res.room) {
+            var idx2 = state.rooms.findIndex(function (x) { return x.id === rid; });
+            if (idx2 !== -1) state.rooms[idx2] = normalizeRoom(res.room);
+          }
+          renderContent();
+          showToast('已更新封面图');
+        }).catch(function (err) { showToast('设置失败：' + err.message); });
+      } else if (act === 'del-manual-file' && isAdminActive()) {
+        var fn = actEl.getAttribute('data-file-name') || '该文件';
+        if (confirm('确定从当前厅房移除「' + fn + '」吗？（外部共享原文件不会被删除）')) {
+          apiPost({ action: 'deleteRoomManualFile', roomId: rid, fileId: fid }).then(function (res) {
+            if (res.room) {
+              var idx3 = state.rooms.findIndex(function (x) { return x.id === rid; });
+              if (idx3 !== -1) state.rooms[idx3] = normalizeRoom(res.room);
+            }
+            state.mediaCache.delete(rid);
+            renderContent();
+            showToast('已移除文件');
+          }).catch(function (err) { showToast('移除失败：' + err.message); });
+        }
+      } else if (act === 'move-room' && isAdminActive()) {
+        var dir = Number(actEl.getAttribute('data-dir') || '0');
+        var i0 = state.rooms.findIndex(function (x) { return x.id === rid; });
+        var i1 = i0 + dir;
+        if (i0 < 0 || i1 < 0 || i1 >= state.rooms.length) return;
+        var tmp = state.rooms[i0]; state.rooms[i0] = state.rooms[i1]; state.rooms[i1] = tmp;
+        renderContent();
+        if (parseFloat(state.backendVersion || '4') >= 5) {
+          apiPost({ action: 'reorderRooms', order: state.rooms.map(function (x) { return x.id; }) })
+            .then(function () { showToast('排序已保存'); })
+            .catch(function (err) { showToast('排序保存失败：' + err.message); });
+        } else {
+          showToast('当前后端暂不支持云端保存排序（升级 Code.gs v5.0 即可）');
+        }
+      } else if (act === 'export-backup' && isAdminActive()) {
+        var blob = new Blob([JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), rooms: state.rooms }, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'nirvana-gallery-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.click();
+        showToast('已导出备份 JSON');
+      } else if (act === 'trigger-import' && isAdminActive()) {
+        $('importJsonInput').value = '';
+        $('importJsonInput').click();
+      } else if (act === 'enter-preview' && state.role === 'admin') {
+        state.previewAsViewer = true;
+        state.tab = 'overview';
+        state.detailRoomId = null;
+        renderAll();
+        showToast('已进入浏览预览视角');
+      } else if (act === 'fill-zone') {
+        var ez = $('edZone'); if (ez) ez.value = actEl.getAttribute('data-val') || '';
+      } else if (act === 'fill-cat') {
+        var ec = $('edCategory'); if (ec) ec.value = actEl.getAttribute('data-val') || '';
+      } else if (act === 'picker-open-folder') {
+        loadDrivePickerFolder(fid || actEl.getAttribute('data-folder-id') || '', false);
+      } else if (act === 'picker-crumb') {
+        loadDrivePickerFolder(actEl.getAttribute('data-folder-id') || '', false);
+      } else if (act === 'picker-toggle-file') {
+        var foundFile = state.picker.files.find(function (x) { return x.id === fid; });
+        if (!foundFile) return;
+        if (state.picker.selected.has(fid)) state.picker.selected.delete(fid);
+        else state.picker.selected.set(fid, foundFile);
+        renderDrivePickerBody();
+      }
+    });
+
+    // ==================== Direct Controls Wiring ====================
+    $('brandHome').onclick = function () {
+      state.detailRoomId = null;
+      state.tab = 'overview';
+      state.activePark = 'all';
+      state.activeCategory = '全部';
+      syncHash('all');
+      renderAll();
+    };
+    $('openSettingsBtn').onclick = openSettingsModal;
+    $('bannerConfigBtn').onclick = openSettingsModal;
+    $('gateOpenSettingsBtn').onclick = openSettingsModal;
+    $('copyParkLinkBtn').onclick = function () {
+      var base = window.location.href.split('#')[0];
+      var link = base + (state.activePark && state.activePark !== 'all' ? ('#' + state.activePark) : '');
+      copyText(link, '已复制当前园区直达链接');
+    };
+    $('refreshListBtn').onclick = function () {
+      if (!state.connected) { showToast('当前为离线演示预览'); return; }
+      apiPost({ action: 'listRooms' }).then(function (res) {
+        state.rooms = (Array.isArray(res.rooms) ? res.rooms : []).map(normalizeRoom);
+        state.mediaCache.clear();
+        renderAll();
+        showToast('已刷新 ' + state.rooms.length + ' 个厅房');
+      }).catch(function (err) { showToast('刷新失败：' + err.message); });
+    };
+    $('searchInput').addEventListener('input', function () {
+      state.search = this.value;
+      renderParksAndCategories();
+      renderContent();
+    });
+
+    // Settings Modal actions
+    $('testPingBtn').onclick = function () {
+      var url = $('apiUrlInput').value.trim();
+      if (!url) { setSettingsAlert('err', '请先粘贴 Google Apps Script /exec 接口网址。'); return; }
+      setSettingsAlert('info', '正在测试连通…');
+      apiPost({ action: 'ping' }, { apiUrl: url, noAuth: true, skipAutoLogout: true }).then(function (res) {
+        state.backendVersion = String(res.version || '4.0');
+        setSettingsAlert('ok', '接口在线连通正常（后端版本 v' + state.backendVersion + '）！现在可以输入访问口令登录。');
+      }).catch(function (err) {
+        setSettingsAlert('err', '连通失败：' + err.message);
+      });
+    };
+
+    $('loginSyncBtn').onclick = function () {
+      doLogin($('apiUrlInput').value.trim(), $('passcodeInput').value.trim(), 'settings');
+    };
+    $('passcodeInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') doLogin($('apiUrlInput').value.trim(), $('passcodeInput').value.trim(), 'settings');
+    });
+
+    $('gateLoginBtn').onclick = function () {
+      doLogin(state.apiUrl || CONFIG_API_URL, $('gatePasscode').value.trim(), 'gate');
+    };
+    $('gatePasscode').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') doLogin(state.apiUrl || CONFIG_API_URL, $('gatePasscode').value.trim(), 'gate');
+    });
+
+    $('logoutBtn').onclick = function () {
+      state.passcode = '';
+      state.role = CONFIG_API_URL ? 'viewer' : 'demo';
+      state.connected = false;
+      state.previewAsViewer = false;
+      state.mediaCache.clear();
+      state.detailRoomId = null;
+      state.tab = 'overview';
+      safeLSDel(LS_KEY);
+      if (!CONFIG_API_URL) state.rooms = buildDemoRooms().map(normalizeRoom);
+      else state.rooms = [];
+      closeModal('settingsModal');
+      renderAll();
+      showToast('已退出登录');
+    };
+
+    $('clearCacheBtn').onclick = function () {
+      state.memUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+      state.memUrls.clear();
+      idbClear().then(function () {
+        refreshCacheInfo();
+        showToast('本地图片缓存已清空');
+      });
+    };
+
+    $('exitPreviewPill').onclick = function () {
+      state.previewAsViewer = false;
+      state.tab = 'manage';
+      renderAll();
+    };
+
+    $('directUploadInput').addEventListener('change', function () {
+      handleDirectFilesSelected(this.files);
+    });
+
+    $('importJsonInput').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          var parsed = JSON.parse(String(ev.target.result || ''));
+          var rooms = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.rooms) ? parsed.rooms : null);
+          if (!rooms) throw new Error('JSON 格式不正确，缺少 rooms 数组');
+          if (!confirm('检测到 ' + rooms.length + ' 个厅房，确定覆盖导入到云端吗？')) return;
+          apiPost({ action: 'importConfig', config: { rooms: rooms } }).then(function (res) {
+            if (Array.isArray(res.rooms)) state.rooms = res.rooms.map(normalizeRoom);
+            state.mediaCache.clear();
+            renderAll();
+            showToast('成功导入 ' + (res.count || rooms.length) + ' 个厅房');
+          }).catch(function (err) {
+            showToast('导入失败：' + err.message + '（需升级 Code.gs v5.0）');
+          });
+        } catch (err) {
+          showToast('解析 JSON 失败：' + err.message);
+        }
+      };
+      reader.readAsText(f);
+    });
+
+    // Lightbox buttons
+    $('lbCloseBtn').onclick = closeLightbox;
+    $('lbPrevBtn').onclick = function () { state.lbIndex = (state.lbIndex - 1 + state.lbList.length) % state.lbList.length; renderLightboxSlide(); };
+    $('lbNextBtn').onclick = function () { state.lbIndex = (state.lbIndex + 1) % state.lbList.length; renderLightboxSlide(); };
+    $('lbZoomInBtn').onclick = function () { state.lbScale = Math.min(5, state.lbScale + 0.5); applyLbTransform(); };
+    $('lbZoomOutBtn').onclick = function () { state.lbScale = Math.max(1, state.lbScale - 0.5); if (state.lbScale === 1) { state.lbTx = 0; state.lbTy = 0; } applyLbTransform(); };
+    $('lbZoomResetBtn').onclick = function () { state.lbScale = 1; state.lbTx = 0; state.lbTy = 0; applyLbTransform(); };
+    $('lbDownloadBtn').onclick = function () {
+      var item = state.lbList[state.lbIndex];
+      if (!item) return;
+      getCachedOrFetchBlobUrl(item.i).then(function (url) {
+        var a = document.createElement('a');
+        a.href = url; a.download = item.n || ('photo-' + (state.lbIndex + 1) + '.jpg');
+        a.click();
+      }).catch(function () { showToast('无法保存此图片'); });
+    };
+
+    window.addEventListener('hashchange', function () {
+      applyHashFromUrl();
+      renderParksAndCategories();
+      renderContent();
+    });
+
+    // ==================== Boot ====================
+    function boot() {
+      try {
+        var savedFavs = JSON.parse(safeLSGet(LS_FAVS) || '[]');
+        if (Array.isArray(savedFavs)) savedFavs.forEach(function (id) { state.favs.add(String(id)); });
+      } catch (e) {}
+
+      applyHashFromUrl();
+      state.apiUrl = CONFIG_API_URL || safeLSGet(LS_API);
+      state.passcode = safeLSGet(LS_KEY);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+
+      if (state.apiUrl && state.passcode) {
+        // Silently restore previous session
+        apiPost({ action: 'login' }, { skipAutoLogout: true }).then(function (res) {
+          state.role = res.role === 'admin' ? 'admin' : 'viewer';
+          state.backendVersion = String(res.version || '4.0');
+          state.connected = true;
+          return apiPost({ action: 'listRooms' });
+        }).then(function (listRes) {
+          state.rooms = (Array.isArray(listRes.rooms) ? listRes.rooms : []).map(normalizeRoom);
+          if (listRes.version) state.backendVersion = String(listRes.version);
+          renderAll();
+        }).catch(function () {
+          state.passcode = '';
+          safeLSDel(LS_KEY);
+          if (!CONFIG_API_URL) state.rooms = buildDemoRooms().map(normalizeRoom);
+          renderAll();
+        });
+      } else {
+        if (!CONFIG_API_URL) state.rooms = buildDemoRooms().map(normalizeRoom);
+        renderAll();
+      }
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>
